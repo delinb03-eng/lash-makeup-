@@ -24,3 +24,178 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+
+.footer .footer-brand {
+  display: inline-flex;
+  align-items: center;
+  max-width: 180px;
+}
+
+.footer .footer-brand .lash-brand-svg {
+  display: block;
+  width: clamp(120px, 12vw, 180px);
+  height: auto;
+  max-height: 120px;
+}
+
+/* Shared navigation across the site. */
+:is(.home-page, .about-page, .services-page, .contact-page, .gallery-page) > header.header {
+  position: relative;
+  inset: auto;
+  z-index: 40;
+  margin: 0;
+  padding: 8px max(clamp(22px, 5.5vw, 96px), calc((100% - 1400px) / 2));
+  gap: clamp(16px, 3vw, 40px);
+  background: #101c2a;
+  border-bottom: 1px solid #ffffff30;
+}
+
+:is(.home-page, .about-page, .services-page, .contact-page, .gallery-page) > header.header .lash-brand-svg {
+  width: clamp(100px, 10vw, 145px);
+  max-height: 76px;
+}
+
+:is(.home-page, .about-page, .services-page, .contact-page, .gallery-page) > header.header nav {
+  gap: clamp(16px, 2.4vw, 34px);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+:is(.home-page, .about-page, .services-page, .contact-page, .gallery-page) > .header nav a[aria-current="page"] {
+  color: #e0c795;
+}
+
+:is(.home-page, .about-page, .services-page, .contact-page, .gallery-page) > header.header .header-cta {
+  white-space: nowrap;
+  border-radius: 100px;
+  background: transparent;
+  color: #f7f3eb;
+  border: 1px solid #e0c6909c;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 400;
+  margin-left: 0;
+}
+
+.home-page > header.header.scrolled {
+  box-shadow: none;
+}
+
+/* The home hero retains the full-width photograph with the header in flow. */
+.home-page main > .hero {
+  height: auto;
+  min-height: min(760px, max(540px, calc(100svh - 94px)));
+  max-height: none;
+}
+
+.home-page .hero-content {
+  padding: clamp(48px, 7svh, 80px)
+    max(clamp(22px, 5.5vw, 96px), calc((100% - 1400px) / 2))
+    clamp(76px, 10svh, 110px);
+}
+
+.home-page .hero h1 {
+  font-size: clamp(78px, min(12vw, 19svh), 170px);
+}
+
+:is(.about-page, .services-page, .contact-page, .gallery-page) main > .inner-hero {
+  padding: clamp(24px, 4svh, 38px) clamp(22px, 5.5vw, 96px) clamp(28px, 5svh, 48px);
+  background: #101c2a;
+  color: #f7f3eb;
+}
+
+:is(.about-page, .services-page, .contact-page, .gallery-page) .inner-hero > .inner-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+  align-items: center;
+  max-width: 1400px;
+  margin-inline: auto;
+  gap: clamp(32px, 5.5vw, 88px);
+}
+
+:is(.about-page, .services-page, .contact-page, .gallery-page) .inner-hero h1 {
+  font-size: clamp(48px, min(6.5vw, 10svh), 100px);
+  line-height: 1.02;
+  letter-spacing: -.055em;
+  font-weight: 400;
+  overflow-wrap: break-word;
+}
+
+:is(.about-page, .services-page, .contact-page, .gallery-page) .inner-hero .inner-hero-lede {
+  margin-top: 18px;
+  max-width: 480px;
+  font-size: clamp(17px, 1.55vw, 22px);
+  line-height: 1.6;
+  color: #eee6da;
+}
+
+:is(.about-page, .services-page, .contact-page, .gallery-page) .inner-hero .inner-hero-frame {
+  position: relative;
+  aspect-ratio: 4 / 4.5;
+  max-height: min(520px, 58svh);
+  overflow: hidden;
+  isolation: isolate;
+  background: #3e3632;
+}
+
+.inner-hero figcaption {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #c8c2b9;
+}
+
+.inner-hero h1 > span {
+  padding: .015em 0 .045em;
+}
+
+.inner-hero h1 > span > :is(span, em) {
+  line-height: 1.06;
+}
+
+.inner-hero button {
+  min-height: 52px;
+}
+
+/* Keep the first content section close to the hero on every route. */
+:is(.about-page, .contact-page, .gallery-page) main > .inner-hero + section:not(.gallery-category-section),
+.gallery-page .gallery-category-section + .gallery-featured,
+.services-page .service-chapters > .service-chapter:first-of-type {
+  padding-block-start: clamp(40px, 5vw, 72px);
+}
+
+@media (max-width: 900px) {
+  :is(.home-page, .about-page, .services-page, .contact-page, .gallery-page) > header.header {
+    padding: 9px 5.5%;
+    min-height: 76px;
+    gap: 10px;
+  }
+  :is(.home-page, .about-page, .services-page, .contact-page, .gallery-page) > header.header nav { display: none; }
+  :is(.home-page, .about-page, .services-page, .contact-page, .gallery-page) > header.header .menu-toggle { display: block; flex: none; }
+  :is(.home-page, .about-page, .services-page, .contact-page, .gallery-page) > header.header nav.open {
+    display: flex;
+    position: absolute;
+    inset: 100% 0 auto;
+    padding: 16px 5.5%;
+    flex-direction: column;
+    gap: 4px;
+    background: #101c2a;
+  }
+  :is(.home-page, .about-page, .services-page, .contact-page, .gallery-page) > header.header .lash-brand-svg { width: 100px; max-height: 76px; }
+  :is(.home-page, .about-page, .services-page, .contact-page, .gallery-page) > header.header .header-cta { padding: 9px 12px; font-size: 12px; }
+  .home-page main > .hero { min-height: max(460px, calc(100svh - 94px)); }
+  .home-page .hero-content { padding: 36px 5.5% 84px; }
+  .home-page .hero h1 { font-size: clamp(56px, 13.5vw, 115px); }
+  :is(.about-page, .services-page, .contact-page, .gallery-page) main > .inner-hero { padding-block: 28px 36px; }
+  :is(.about-page, .services-page, .contact-page, .gallery-page) .inner-hero > .inner-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  :is(.about-page, .services-page, .contact-page, .gallery-page) .inner-hero h1 { font-size: clamp(48px, 10vw, 88px); }
+  :is(.about-page, .services-page, .contact-page, .gallery-page) .inner-hero .inner-hero-frame { aspect-ratio: 5 / 4; max-height: 480px; }
+}
+
+@media (max-width: 380px) {
+  :is(.home-page, .about-page, .services-page, .contact-page, .gallery-page) > header.header { gap: 6px; }
+  :is(.home-page, .about-page, .services-page, .contact-page, .gallery-page) > header.header .lash-brand-svg { width: 80px; }
+  :is(.home-page, .about-page, .services-page, .contact-page, .gallery-page) > header.header .header-cta { padding-inline: 8px; }
+  .home-page .hero h1 { font-size: clamp(48px, 14vw, 56px); }
+  :is(.about-page, .services-page, .contact-page, .gallery-page) .inner-hero h1 { font-size: 44px; }
+}

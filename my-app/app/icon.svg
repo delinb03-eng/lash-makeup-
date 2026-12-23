@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000">
+  <title>Lash Makeup Studios</title>
+  <rect width="1000" height="1000" rx="180" fill="#101c2a"/>
+  <g transform="translate(0 120)" fill="none" stroke="#e0c795" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M258 379 A242 242 0 1 1 742 379 M258 410 A242 242 0 0 0 742 410" stroke-width="22"/>
+    <path d="M92 380 C113 411 177 420 244 418 C331 416 395 395 437 360 C475 328 503 278 505 241 C505 225 493 231 479 247 C445 284 419 346 406 404 C395 453 403 476 422 478 C442 479 463 443 487 405 C515 359 546 327 559 337 C570 346 552 375 540 399 C564 367 601 332 615 344 C628 356 598 395 609 403 C627 415 658 389 693 384 C770 371 847 381 908 401" stroke-width="24"/>
+    <path d="M477 410 C493 393 514 366 532 360" stroke-width="15"/>
+  </g>
+</svg>

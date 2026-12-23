@@ -2,160 +2,1697 @@
 import Header from "../components/header";
 import Footer from "../components/footer";
 import Link from "next/link";
+import Image from "next/image";
+import gsap from "gsap";
+import { useGSAP } from "@gsap/react";
+import { ScrollTrigger } from "gsap/dist/ScrollTrigger";
+import { CustomEase } from "gsap/dist/CustomEase";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useCallback,
+  type FormEvent,
+  type MouseEvent,
+  type RefObject,
+} from "react";
 
-import { useEffect, useRef, useState, type FormEvent, type MouseEvent } from "react";
+// Register only in the browser; the page remains readable during SSR.
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(useGSAP, ScrollTrigger, CustomEase);
+}
 
-/**
- * V24 About — JSX + inline Tailwind utilities.
- * Original motion keyframes and specificity-sensitive styling are kept inline below.
- * Assets are original source bytes, extracted into public/assets/about-v24.
- */
-const originalStyles = "@font-face{font-family:Bodoni;src:url('/assets/about-v24/7b99138ffa3b.ttf') format('truetype');font-display:swap}@font-face{font-family:Bodoni;src:url('/assets/about-v24/64af109bd585.ttf') format('truetype');font-style:italic;font-display:swap}@font-face{font-family:DM;src:url('/assets/about-v24/b5e3105945aa.ttf') format('truetype');font-display:swap}\n:root{--ink:#111c26;--deep:#0c1722;--paper:#f3efe7;--gold:#d7b77d;--wine:#6e323a;--soft:#c1b9aa;--sans:DM,Arial,sans-serif;--serif:Bodoni,Georgia,serif}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:hidden}h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:400;line-height:1.02}h1,h2{font-family:var(--serif);letter-spacing:-.065em}h2{font-size:clamp(62px,8vw,126px)}em{font-weight:400}button,input,select,textarea{font:inherit}button,a{touch-action:manipulation}a{color:inherit;text-decoration:none}button{cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #bb8b50;outline-offset:5px}.skip{position:fixed;top:-100px;left:15px;background:var(--paper);z-index:100;padding:12px}.skip:focus{top:15px}.header{position:absolute;inset:0 0 auto;z-index:5;color:#f5f0e6;display:flex;align-items:center;justify-content:space-between;margin:0 5.5%;padding:28px 0;border-bottom:1px solid #fff3;gap:40px}.brand{display:flex;align-items:center;gap:12px;white-space:nowrap;letter-spacing:.16em;font-size:12px;line-height:1.45}.brand .mark{font:italic 47px/1 var(--serif);letter-spacing:-.16em;color:var(--gold);padding-right:7px}.brand small{display:block;letter-spacing:.36em;text-align:center;font-size:10px}.header nav{display:flex;gap:34px;font-size:14px}.header nav a{padding:10px 0;position:relative}.header nav a:after,.text-link:after{content:'';height:1px;background:currentColor;position:absolute;left:0;bottom:3px;right:100%;transition:right .35s}.header nav a:hover:after,.text-link:hover:after{right:0}.header-cta{color:#fff;background:none;border:1px solid #e0c6909c;border-radius:100px;padding:12px 24px;display:flex;align-items:center;gap:18px}.dot{width:7px;height:7px;background:var(--gold);border-radius:100%}.menu-toggle{display:none;width:44px;height:44px;border:0;background:none;padding:11px}.menu-toggle span{display:block;height:1px;background:#fff;margin:7px 0}.hero{min-height:800px;height:100svh;max-height:1100px;position:relative;isolation:isolate;background:var(--deep);color:#f5efe3;overflow:hidden;display:flex;align-items:center}.hero-media{position:absolute;inset:0;z-index:-1;overflow:hidden}.hero-fallback,#hero-shader{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hero-fallback{background:url('/assets/about-v24/22740b41f68d.jpg') center center/cover no-repeat;animation:hero-media 1.5s cubic-bezier(.22,.8,.2,1) both}.shade{position:absolute;inset:0;background:linear-gradient(90deg,#081320e5 0%,#0b15288a 33%,#07111d16 68%),linear-gradient(0deg,#0b1725b0,transparent 23%);pointer-events:none}#hero-shader{opacity:0;transition:opacity .6s}#hero-shader.ready{opacity:1}.hero-content{width:100%;padding:140px 5.5% 100px;position:relative}.eyebrow,.location{font-size:12px;letter-spacing:.19em;font-weight:600;text-transform:uppercase;line-height:1.4}.location{display:flex;gap:12px;align-items:center;color:var(--gold);margin-left:.6vw}.location>span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold)}.hero h1{font-size:clamp(116px,15vw,240px);line-height:.82;margin-top:30px;letter-spacing:-.09em;font-weight:400;white-space:nowrap}.mask-line{display:block;overflow:hidden;padding:0 .12em .14em 0;margin-bottom:-.095em}.mask-line>span{display:block;animation:rise 1.3s cubic-bezier(.19,1,.22,1) both}.mask-line:nth-child(2)>span{animation-delay:.18s}.line-two{margin-left:7vw}.hero h1 em{color:#e1c899}.hero-sub{display:flex;align-items:center;gap:70px;margin:22px 0 0 .8vw;animation:fade-in 1s .6s both}.hero-sub p{font-size:clamp(16px,1.35vw,21px);color:#f3eeea}.round-cta{height:123px;width:123px;border-radius:50%;border:1px solid #e3c68c;background:#e3c68c;color:var(--deep);position:relative;display:grid;place-items:center;line-height:1.05;text-align:center;font-size:20px;font-family:var(--serif);font-style:italic;transition:background .3s,color .3s;isolation:isolate}.round-cta i{position:absolute;inset:7px;border:1px solid #0c17224d;border-radius:50%}.round-cta:hover{background:var(--deep);color:var(--gold)}.round-cta:hover i{border-color:var(--gold)}.hero-bottom{position:absolute;bottom:28px;left:5.5%;right:5.5%;display:flex;align-items:end;justify-content:space-between;gap:20px}.scroll-cue{font-size:12px;letter-spacing:.07em;display:flex;align-items:center;gap:14px}.scroll-line{display:block;width:1px;height:44px;background:#d7b77d66;position:relative;overflow:hidden}.scroll-line:after{content:'';height:19px;width:1px;background:var(--gold);position:absolute;top:-20px;animation:scroll-down 2s infinite}.hero-credit{text-align:right;font-size:11px;line-height:1.5;color:#f6f0e3d7}.intro{padding:125px 8% 100px;display:grid;grid-template-columns:1fr 3fr;gap:26px 40px;position:relative;max-width:1750px;margin:auto}.intro-side{padding-top:15px}.intro-side .eyebrow{color:#805558}.intro-side p{margin-top:25px;font-size:14px;color:#73665f}.intro h2{font-size:clamp(60px,7.2vw,105px);line-height:1.1}.intro h2 em,.about h2 em,.faq h2 em{color:var(--wine)}.intro-desc{grid-column:2;max-width:565px;font-size:20px;color:#555354;line-height:1.6}.trustline{grid-column:2;display:flex;align-items:center;flex-wrap:wrap;gap:22px;padding:22px 0 0;border-top:1px solid #cfc5b4;margin-top:20px;font-size:14px}.trustline strong{font-size:21px;margin-right:4px}.stars{color:#987234;letter-spacing:1px;white-space:nowrap;margin-right:8px}.trustline a{border-bottom:1px solid var(--wine);font-size:13px}.footnote{font-size:12px;color:#6c6560;grid-column:2}.artistry{display:grid;grid-template-columns:53% 47%;background:#e7ddcf;position:relative}.photo{background:#b2a08d no-repeat;background-size:300% 200%}.tile-0{background-position:0 0}.tile-1{background-position:50% 0}.tile-2{background-position:100% 0}.tile-3{background-position:0 100%}.tile-4{background-position:50% 100%}.tile-5{background-position:100% 100%}.art-sticky{position:sticky;top:0;align-self:start;height:100svh;min-height:570px;max-height:950px;overflow:hidden;background:#120f12;isolation:isolate}.story-image{position:absolute;inset:0;background-size:300% 200%;transition:opacity .8s cubic-bezier(.22,.8,.2,1);transform:scale(1.005)}.story-next{opacity:0}.story-overlay{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:25px 30px;color:white;background:linear-gradient(transparent,#0008);font-size:13px;letter-spacing:.07em}.story-overlay span:first-child{font-size:11px;letter-spacing:.2em}.art-chapters{padding:0 9%}.chapter{min-height:81svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:50px 0;gap:23px}.chapter .eyebrow{color:#76504d}.chapter h2{font-size:clamp(55px,6.7vw,104px);line-height:.94}.chapter h2 em{color:var(--wine)}.chapter p{font-size:18px;max-width:385px;color:#655c54}.text-link{display:inline-block;background:transparent;border:0;padding:6px 0;color:inherit;font-weight:600;font-size:15px;position:relative;border-bottom:1px solid #98734b}.text-link:after{bottom:-1px;background:var(--wine)}.lookbook{background:var(--deep);color:#f8f3e8;padding:110px 0 80px}.lookbook-head{padding:0 6%;display:grid;grid-template-columns:1.45fr 1fr;align-items:end;gap:35px}.lookbook .eyebrow,.contact .eyebrow{color:var(--gold);margin-bottom:20px}.lookbook h2{font-size:clamp(60px,8vw,125px)}.lookbook h2 em,.contact h2 em{color:var(--gold)}.lookbook-copy{max-width:460px;justify-self:end}.lookbook-copy p{color:#bfc1bf;font-size:16px;line-height:1.7;margin-bottom:24px}.filters{display:flex;flex-wrap:wrap;gap:8px}.filter{border:1px solid #ffffff3a;padding:10px 20px;color:#eae8e0;background:none;border-radius:40px;font-size:14px;transition:.25s}.filter.active,.filter:hover{color:var(--deep);background:var(--gold);border-color:var(--gold)}.gallery{display:flex;gap:23px;align-items:start;overflow-x:auto;padding:48px 6% 18px;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:grab;touch-action:pan-x pan-y}.gallery::-webkit-scrollbar{display:none}.gallery.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}.gallery-item{flex:0 0 clamp(245px,31vw,460px);background:none;border:0;color:inherit;text-align:left;padding:0;scroll-snap-align:center;position:relative;cursor:pointer;transition:transform .45s}.gallery-item:nth-child(even){margin-top:58px}.gallery-item[hidden]{display:none!important}.gallery-image{display:block;aspect-ratio:1;transform-origin:center;transition:filter .3s,clip-path .5s;clip-path:inset(0)}.gallery-item:hover .gallery-image{clip-path:inset(2%);filter:brightness(1.1)}.gallery-caption{padding-top:13px;display:flex;justify-content:space-between;align-items:center}.gallery-caption strong{display:block;font:400 27px var(--serif)}.gallery-caption small{display:block;font-size:10px;letter-spacing:.18em;color:var(--gold)}.view-icon{font-size:26px;border:1px solid #ffffff60;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;transition:transform .35s}.gallery-item:hover .view-icon{transform:rotate(90deg)}.gallery-controls{display:flex;align-items:center;gap:28px;padding:15px 6%}.gallery-progress{height:2px;flex:1;background:#ffffff33;overflow:hidden}.gallery-progress span{display:block;background:var(--gold);height:100%;width:20%;transition:transform .2s}.gallery-buttons{display:flex;gap:10px}.gallery-buttons button,.round{width:43px;height:43px;border-radius:50%;color:inherit;border:1px solid #ffffff6a;background:none;font-size:29px;line-height:1}.gallery-buttons button:disabled{opacity:.35;cursor:default}.lookbook-note{color:#b6b4ac;font-size:12px;padding:0 6%}.about{display:grid;grid-template-columns:1.15fr 1fr;gap:9%;max-width:1650px;padding:125px 7%;margin:auto;align-items:center}.about-visual{position:relative;padding-right:19%;padding-bottom:15%}.about-img{aspect-ratio:1;clip-path:inset(0)}.detail-img{position:absolute;bottom:0;right:0;width:43%;aspect-ratio:1;box-shadow:0 0 0 8px var(--paper)}.about-copy .eyebrow{color:var(--wine);margin-bottom:18px}.about-copy h2{font-size:clamp(65px,7.7vw,112px)}.about-copy p{margin:20px 0;color:#5c5251;font-size:17px;max-width:480px}.faq{display:grid;grid-template-columns:1fr 1.3fr;gap:10%;padding:80px 8%;background:#e8ded0}.faq .eyebrow{color:var(--wine);margin-bottom:18px}.faq h2{font-size:clamp(55px,6.8vw,100px)}.faq-list{border-top:1px solid #a99a8a}details{border-bottom:1px solid #a99a8a}summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:15px;align-items:center;padding:22px 0;font-size:16px;font-weight:600}summary::-webkit-details-marker{display:none}summary span{font-size:25px;transition:transform .3s}details[open] summary span{transform:rotate(45deg)}details p{font-size:16px;color:#60554d;padding:0 20px 20px 0}.contact{position:relative;isolation:isolate;min-height:640px;background:var(--deep);color:#faf4e9;display:grid;grid-template-columns:44% 56%;overflow:hidden}.contact-pic{aspect-ratio:1;align-self:center}.contact-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:70px 7%;position:relative}.contact h2{font-size:clamp(62px,7.5vw,117px);line-height:.94}.contact .round-cta{margin-top:30px;align-self:flex-end}.contact-copy p{color:#c4c3bd;font-size:17px;margin-top:25px}.footer{background:var(--deep);color:#e9e4d9;padding:45px 6% 24px;border-top:1px solid #ffffff30;display:grid;grid-template-columns:1fr 1fr;gap:30px}.footer .brand{display:inline-flex}.footer p{color:#c2beb6;font-size:13px;margin-top:13px}.footer>p{grid-column:1/-1;border-top:1px solid #ffffff30;padding-top:18px}.footer-links{display:flex;align-items:flex-start;justify-content:flex-end;flex-wrap:wrap;gap:24px;font-size:14px}.footer a:hover{color:var(--gold)}.motion [data-reveal]{opacity:0;transform:translateY(32px);clip-path:inset(0 0 18% 0);transition:opacity .8s,transform .85s cubic-bezier(.2,.85,.2,1),clip-path 1s}.motion [data-reveal].seen{opacity:1;transform:none;clip-path:inset(0)}\n@keyframes rise{from{transform:translateY(115%)}to{transform:translateY(0)}}@keyframes hero-media{from{transform:scale(1.1);clip-path:inset(0 0 100% 0)}to{transform:scale(1);clip-path:inset(0)}}@keyframes fade-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes scroll-down{to{top:60px}}\ndialog{border:0;max-height:92vh;max-height:92dvh;overscroll-behavior:contain;padding:0;box-shadow:0 18px 80px #0005;color:var(--ink)}dialog::backdrop{background:#08151dcc;backdrop-filter:blur(4px)}.close{position:absolute;right:14px;top:12px;z-index:2;border:1px solid #c6bda7;background:var(--paper);color:var(--ink);border-radius:50%;width:40px;height:40px;font-size:27px;line-height:1}.lightbox{background:var(--deep);color:white;width:min(620px,92vw);overflow:auto}.lightbox-image{width:100%;aspect-ratio:1;max-height:69vh;aspect-ratio:1;object-fit:contain}.lightbox-info{display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:center;padding:18px}.lightbox-info h3{font:400 29px var(--serif)}.lightbox-info .eyebrow{color:#dfc795}.lightbox-info small{color:#bfc9cf}.round{width:44px;height:44px;border:1px solid #a8aab0;background:none;color:white;border-radius:50%;font-size:28px}.enquiry{width:min(570px,94vw);background:var(--paper);overflow:auto}.enquiry-inner{padding:35px 35px 30px;position:relative}.enquiry h2{font-size:38px;margin:12px 0}.demo-note{font-size:13px;color:#64666a}.step-track{height:4px;background:#e2dccc;margin:20px 0}.step-track span{display:block;width:50%;height:100%;background:var(--gold);transition:width .2s}.enquiry fieldset{padding:0;border:0;margin:0;display:grid;gap:13px}.enquiry fieldset[hidden],#confirmation[hidden]{display:none!important}.enquiry legend{font:400 23px var(--serif);margin-bottom:14px}.enquiry label{display:grid;gap:5px;font-size:14px;font-weight:600}.enquiry input,.enquiry select,.enquiry textarea{border:1px solid #d5cbbd;background:white;border-radius:2px;padding:11px 12px;min-width:0;width:100%;color:var(--ink);font-size:16px;min-height:44px}.enquiry textarea{resize:vertical}.enquiry label.check{display:flex;align-items:start;gap:10px;font-weight:400}.enquiry input[type=\"checkbox\"]{width:19px;height:19px;min-height:0;margin-top:3px;accent-color:var(--ink)}.full{width:100%}.form-actions{display:grid;grid-template-columns:1fr 2fr;gap:10px}.success-mark{width:52px;height:52px;border:1px solid #49765a;color:#49765a;border-radius:50%;display:grid;place-items:center;font-size:28px;margin:0 auto 16px}#confirmation{text-align:center}#confirmation h3{font:400 29px var(--serif)}#confirmation p{color:#625c57;font-size:14px;margin:12px 0}#summary{text-align:left;border:1px solid #d4c7b6;padding:15px}#summary div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;overflow-wrap:anywhere}#summary dt{color:#625c57;font-size:14px}#summary dd{margin:0;text-align:right;font-weight:600;font-size:14px;max-width:65%}body:has(dialog[open]){overflow:hidden}.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 20px;border:1px solid var(--ink);color:var(--ink);background:transparent;font-size:14px;min-height:48px}.btn.primary{background:var(--ink);color:white}.btn.primary:hover{background:#344657}.btn.secondary:hover{background:#e9ddca}.lightbox{max-width:min(650px,90vw);background:var(--deep)}.lightbox-image{max-height:none;aspect-ratio:1}.lightbox-info h3{font-family:var(--serif);font-size:30px}.lightbox-info .eyebrow{color:var(--gold);margin-bottom:8px}.enquiry{background:var(--paper);color:var(--ink)}.enquiry h2{font-size:clamp(34px,6vw,44px);line-height:1}.enquiry h2 em{color:var(--wine)}.enquiry .eyebrow{color:var(--wine)}.step-track span{background:#98734b}.enquiry .close{border-radius:50%}.enquiry legend{font-family:var(--serif)}\n@media(max-width:950px){.hero{min-height:690px}.hero h1{font-size:clamp(105px,16vw,180px)}.hero-sub{gap:32px}.header{gap:20px}.header nav{gap:20px}.intro{padding:90px 6%}.chapter{min-height:75svh}.art-sticky{min-height:0}.lookbook{padding-top:80px}.about{padding:90px 6%}.contact{min-height:480px}.contact-copy{padding:40px 6%}}\n@media(max-width:700px){.header{padding:15px 0;gap:14px}.brand{font-size:10px;gap:8px}.brand .mark{font-size:40px}.brand small{font-size:9px}.header-cta{margin-left:auto;padding:10px 15px;gap:9px;font-size:13px}.menu-toggle{display:block}.header nav{display:none;position:absolute;top:100%;left:-6%;right:-6%;padding:18px 6%;background:var(--deep);flex-direction:column;gap:5px}.header nav.open{display:flex}.hero{min-height:710px;height:100svh;max-height:930px;align-items:end}.hero-media{inset:0;height:100%;}.hero-fallback{background-position:67% center}.shade{background:linear-gradient(0deg,#0b1725 0%,#0b1725d6 21%,#0b172532 70%),linear-gradient(90deg,#08132070,transparent 80%)}.hero-content{padding:110px 6% 105px}.hero h1{font-size:clamp(82px,17vw,126px);white-space:nowrap;margin-top:20px}.line-two{margin-left:2vw}.hero-sub{align-items:center;margin-top:22px;gap:20px}.hero-sub p{font-size:15px;max-width:240px}.round-cta{width:94px;height:94px;flex-shrink:0;font-size:17px}.hero-bottom{bottom:18px;left:6%;right:6%}.hero-credit{font-size:10px;max-width:50%}.scroll-cue{font-size:11px;gap:7px}.scroll-line{height:29px}.intro{padding:70px 6%;grid-template-columns:1fr;gap:17px}.intro-side{padding:0}.intro-side p{display:none}.intro h2{font-size:clamp(53px,11vw,82px)}.intro-desc,.trustline,.footnote{grid-column:1}.intro-desc{font-size:18px}.trustline{padding-top:18px;gap:14px;font-size:13px}.trustline strong{font-size:19px}.artistry{display:block}.art-sticky{height:53svh;min-height:360px;max-height:520px;top:0;z-index:1}.story-overlay{padding:18px;font-size:12px}.art-chapters{padding:0 6%;position:relative;z-index:2;background:#e7ddcf}.chapter{min-height:0;gap:15px;padding:45px 0 60px;border-bottom:1px solid #ccbdae}.chapter h2{font-size:67px;line-height:.99}.chapter p{font-size:16px}.lookbook{padding:65px 0 45px}.lookbook-head{grid-template-columns:1fr;gap:22px}.lookbook h2{font-size:clamp(60px,12vw,87px)}.lookbook-copy{justify-self:start}.lookbook-copy p{margin-bottom:16px}.filter{padding:9px 17px}.gallery{gap:13px;padding-top:30px}.gallery-item{flex-basis:72vw}.gallery-item:nth-child(even){margin-top:25px}.gallery-caption strong{font-size:24px}.gallery-controls{gap:18px;padding-top:7px}.about{padding:70px 6%;grid-template-columns:1fr;gap:36px}.about-visual{padding-right:16%;padding-bottom:12%}.about-copy h2{font-size:80px}.faq{grid-template-columns:1fr;gap:27px;padding:65px 6%}.faq h2{font-size:70px}.contact{display:block;min-height:0}.contact-pic{aspect-ratio:1.25}.contact-copy{padding:45px 6% 60px}.contact h2{font-size:clamp(65px,13vw,93px)}.contact .round-cta{margin-top:20px}.footer{grid-template-columns:1fr;gap:20px}.footer-links{justify-content:flex-start;gap:18px}.enquiry-inner{padding:30px 20px}.lightbox-info{padding:14px}.lightbox-info h3{font-size:23px}}\n@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.motion [data-reveal]{opacity:1;transform:none;clip-path:none}}\n.photo{background-size:cover;background-position:center}\n.tile-0{background-image:url('/assets/about-v24/6c831e7e3db2.jpg')}.tile-1{background-image:url('/assets/about-v24/0ca45d1d9661.jpg')}.tile-2{background-image:url('/assets/about-v24/3f9c0b81ea42.jpg')}.tile-3{background-image:url('/assets/about-v24/3b94f4ec0cae.jpg')}.tile-4{background-image:url('/assets/about-v24/2874b621c758.jpg')}.tile-5{background-image:url('/assets/about-v24/3a5a4d7a8a44.jpg')}\n.story-image{background-size:cover;background-position:center}.magnetic{transition:translate .22s ease-out,background .3s,color .3s}\n@media(max-width:700px){.art-sticky{display:none}.chapter:before{content:'';width:100%;aspect-ratio:1;background-size:cover;background-position:center;display:block;margin:0 0 13px}.chapter[data-look=\"0\"]:before{background-image:url('/assets/about-v24/6c831e7e3db2.jpg')}.chapter[data-look=\"2\"]:before{background-image:url('/assets/about-v24/3f9c0b81ea42.jpg')}.chapter[data-look=\"4\"]:before{background-image:url('/assets/about-v24/2874b621c758.jpg')}.chapter{padding:35px 0 50px}}\n/* Allow the display face's extended descenders to remain inside animated masks. */\n.mask-line{padding-bottom:.26em;margin-bottom:-.215em}\n.hero-fallback{inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);transition:translate .5s cubic-bezier(.22,.8,.2,1)}\n@media(max-width:380px){.header{gap:8px}.brand .mark{font-size:34px}.brand{gap:5px}.header-cta{padding:8px 11px}.hero h1{font-size:76px}.hero-sub{gap:13px}.hero-sub p{font-size:14px}.round-cta{width:83px;height:83px}.hero-credit{font-size:9px}}\n\n/* V3: intentional editorial type system. Cormorant for expression, Manrope for clarity. */\n@font-face{font-family:StudioSerif;src:url('/assets/about-v24/7b99138ffa3b.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}\n@font-face{font-family:StudioSerif;src:url('/assets/about-v24/64af109bd585.ttf') format('truetype');font-style:italic;font-weight:400;font-display:swap}\n@font-face{font-family:StudioSans;src:url('/assets/about-v24/b5e3105945aa.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}\n@font-face{font-family:StudioSans;src:url('/assets/about-v24/42f1d9457585.ttf') format('truetype');font-style:normal;font-weight:600 800;font-display:swap}\n:root{--serif:StudioSerif,Georgia,serif;--sans:StudioSans,Arial,sans-serif;--paper:#f7f3eb;--wine:#77383b}\nbody{letter-spacing:-.012em;line-height:1.65}\nh1,h2{letter-spacing:-.045em}\n.hero h1{font-size:clamp(116px,15vw,218px);font-weight:400;line-height:.83;letter-spacing:-.058em}\n.hero h1 em{color:#e7cda0}\n.mask-line{padding-bottom:.23em;margin-bottom:-.17em}\n.hero-content{padding-top:130px}\n.hero-sub{margin-top:30px;gap:45px}\n.hero-sub p{font-size:18px;letter-spacing:.005em;line-height:1.65}\n.hero .round-cta{font:600 13px/1.35 var(--sans);letter-spacing:.01em}\n.round-cta i{inset:6px}\n.header .brand{font-family:var(--sans);font-size:12px;letter-spacing:.105em;font-weight:700}\n.brand .mark{font:italic 48px/1 var(--serif);letter-spacing:-.10em}\n.brand small{font-weight:400;letter-spacing:.25em}\n.header nav{font-size:14px;font-weight:600;gap:32px}\n.header-cta{font-size:14px;font-weight:600}\n.eyebrow,.location{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.12em}\n.intro{padding-top:110px;padding-bottom:90px;grid-template-columns:minmax(170px,.8fr) minmax(0,3fr);gap:24px 54px}\n.intro h2{font-size:clamp(57px,7vw,105px);line-height:.94;letter-spacing:-.05em;max-width:950px}\n.intro-desc{font-size:18px;max-width:590px;color:#4a4947;line-height:1.75}\n.intro-side{border-right:1px solid #d6cabe;padding-right:24px}\n.trustline{margin-top:9px;padding-top:18px}\n.trustline strong{font-family:var(--sans);font-weight:700;font-size:19px}\n.footnote{font-size:12px}\n.artistry{background:#f0e8dc}\n.art-chapters{padding:0 10%}\n.chapter{gap:19px;min-height:75svh}\n.chapter .eyebrow{color:#7d4343;letter-spacing:.10em}\n.chapter h2{font-family:var(--sans);font-weight:700;font-size:clamp(49px,5.1vw,87px);line-height:.99;letter-spacing:-.065em}\n.chapter p{font-size:17px;line-height:1.75;color:#514c47}\n.text-link{font-family:var(--sans);font-size:14px;font-weight:700;border-bottom-color:#8d5654}\n.story-overlay{font-size:14px;letter-spacing:.01em}\n.story-overlay span:first-child{font-size:11px;letter-spacing:.14em}\n.lookbook-head{grid-template-columns:1fr 1fr;align-items:end}\n.lookbook h2{font-family:var(--serif);font-size:clamp(78px,10vw,157px);line-height:.78;letter-spacing:-.055em}\n.lookbook-copy p{font-size:16px;line-height:1.65}\n.filter{font-size:14px;font-weight:600;letter-spacing:0}\n.gallery-caption strong{font-family:var(--sans);font-size:19px;font-weight:600;letter-spacing:-.03em}\n.gallery-caption small{font-size:11px;font-weight:600;letter-spacing:.075em}\n.about-copy h2{font-size:clamp(72px,8.6vw,130px);line-height:.85}\n.about-copy p{font-size:17px;line-height:1.75;color:#4e4946}\n.faq h2{font-family:var(--sans);font-size:clamp(42px,5.2vw,82px);font-weight:700;letter-spacing:-.06em;line-height:1.02}\n.faq summary{font-weight:700}\n.contact h2{font-size:clamp(67px,7.6vw,118px);line-height:.9}\n.contact .round-cta{font:600 14px/1.25 var(--sans)}\n.enquiry h2{font:400 clamp(37px,6vw,48px)/.95 var(--serif);letter-spacing:-.035em}\n.enquiry legend,.lightbox-info h3{font-family:var(--sans);font-size:21px;font-weight:700;letter-spacing:-.035em}\n.enquiry label{font-weight:700;letter-spacing:0}\n.footer{font-size:14px}\n@media(max-width:950px){.hero h1{font-size:clamp(98px,15vw,190px)}.chapter h2{font-size:clamp(43px,5.8vw,67px)}.lookbook h2{font-size:clamp(73px,10vw,118px)}}\n@media(max-width:700px){.header .brand{font-size:10px}.brand .mark{font-size:39px}.header nav{gap:8px;font-size:16px}.header-cta{font-size:13px}.hero-content{padding:100px 6% 105px}.hero h1{font-size:clamp(76px,16.8vw,118px);line-height:.83}.hero-sub{margin-top:20px;gap:18px}.hero-sub p{font-size:15px;max-width:222px}.hero .round-cta{font-size:11px}.intro{padding:64px 6%;grid-template-columns:1fr;gap:20px}.intro-side{border-right:0;border-bottom:1px solid #d6cabe;padding:0 0 14px}.intro h2{font-size:clamp(52px,12vw,82px)}.intro-desc{font-size:17px}.intro .footnote{line-height:1.5}.art-chapters{padding:0 6%}.chapter{min-height:0;padding:33px 0 46px;gap:15px}.chapter h2{font-size:clamp(43px,10vw,64px)}.chapter p{font-size:16px}.lookbook-head{grid-template-columns:1fr;gap:24px}.lookbook h2{font-size:clamp(71px,14.5vw,104px)}.gallery-caption strong{font-size:17px}.about-copy h2{font-size:82px}.faq h2{font-size:50px}.contact h2{font-size:clamp(59px,12vw,94px)}.contact .round-cta{font-size:12px}}\n@media(max-width:380px){.header .brand{font-size:9px;letter-spacing:.07em}.brand .mark{font-size:34px}.hero h1{font-size:75px}.hero-sub p{font-size:13px}.hero .round-cta{font-size:10px}}\n\n/* V4 — edited as an editorial brand, not a collection of effects. */\n:root{--deep:#101c2a;--paper:#faf7f0;--ink:#18232c;--gold:#dfc28b;--wine:#713c3e}\nhtml{scroll-padding-top:82px}\n.header{position:fixed;inset:0 0 auto;margin:0;padding:20px 5.5%;gap:30px;border-bottom:1px solid #ffffff26;transition:background .25s,padding .25s,box-shadow .25s}\n.header.scrolled{background:var(--deep);padding-block:11px;box-shadow:0 2px 18px #0002}\n.header .brand{font-size:13px;letter-spacing:.08em}\n.header .brand .mark{font-size:44px}.header .brand small{font-size:10px}\n.header nav{gap:36px;font-weight:600;font-size:15px}\n.header-cta{border-radius:2px;padding:10px 20px;min-height:44px;border-color:#e4c98e;background:#0b14263b;white-space:nowrap}\n.header-cta:hover{background:var(--gold);color:var(--ink)}\n.hero{min-height:730px;max-height:1030px}\n.hero-content{padding:150px 5.5% 114px}\n.hero h1{font-size:clamp(110px,13vw,198px);letter-spacing:-.053em;line-height:.84;margin-top:26px}\n.hero .line-two{margin-left:0}\n.hero h1 em{color:#e5ca99}\n.location{margin-left:0;letter-spacing:.105em;font-size:13px}\n.hero-sub{display:block;margin:28px 0 0}\n.hero-sub p{max-width:480px;color:#f6f2e9;font-size:18px}\n.hero-actions{display:flex;align-items:center;gap:26px;margin-top:28px}\n.studio-cta{background:var(--gold);color:#13202a;border:1px solid var(--gold);padding:15px 25px;min-height:52px;display:inline-flex;align-items:center;justify-content:center;border-radius:2px;font:700 14px/1.25 var(--sans);transition:background .25s,color .25s,translate .22s}\n.studio-cta:hover{background:#f8e1b3;border-color:#f8e1b3}\n.hero-work{color:#fff;font-size:14px;font-weight:600;border-bottom:1px solid #ffffff85;padding:6px 0}\n.hero-work:hover{color:var(--gold)}\n.hero-credit{font-size:12px;color:#fff}\n.scroll-cue{font-size:13px}\n.intro{padding:86px 8% 76px;grid-template-columns:1fr 2.6fr;gap:24px 55px}\n.intro-side{border:0;padding:10px 0;align-self:start}\n.intro-side .eyebrow{font-size:13px;color:var(--wine);letter-spacing:.09em}\n.intro-main{display:grid;gap:22px}\n.intro h2{font-size:clamp(64px,6.6vw,106px);line-height:.91;letter-spacing:-.05em}\n.intro-desc{max-width:520px;font-size:18px}\n.trustline{grid-column:2;gap:20px;padding-top:20px;font-size:14px}\n.footnote{margin-top:-13px;font-size:12px}\n.artistry{grid-template-columns:52% 48%;background:#ebdfd0}\n.art-sticky{top:68px;height:calc(100svh - 68px);min-height:0;max-height:770px}\n.art-chapters{padding:0 11%}\n.chapter{min-height:64svh;gap:22px;border-bottom:1px solid #aa97866b;padding:68px 0}\n.chapter:last-child{border-bottom:0}\n.chapter h2{font-family:var(--serif);font-weight:400;font-size:clamp(55px,5.7vw,92px);line-height:.9;letter-spacing:-.04em}\n.chapter p{max-width:360px;font-size:17px;color:#3f3935}\n.text-link{min-height:44px;display:inline-flex;align-items:center;padding-block:7px;font-size:14px}\n.story-overlay{font-size:14px}.story-overlay span:first-child{font-size:12px}\n.lookbook{padding:86px 0 58px}\n.lookbook-head{grid-template-columns:1.2fr 1fr;gap:36px}\n.lookbook h2{font-size:clamp(65px,7.9vw,122px);line-height:.92;letter-spacing:-.045em}\n.lookbook-copy{justify-self:end;width:100%}\n.lookbook-copy p{margin-bottom:13px}\n.filters{gap:22px;border-bottom:1px solid #ffffff3b}\n.filter{border:0;border-bottom:2px solid transparent;border-radius:0;padding:9px 0 12px;min-height:44px;font-size:14px;font-weight:600}\n.filter.active,.filter:hover{background:none;color:var(--gold);border-color:var(--gold)}\n.gallery-disclaimer{margin:32px 6% 0;color:#c7c7be;font-size:12px}\n.gallery{gap:20px;padding-top:18px;padding-bottom:10px}\n.gallery-item{flex-basis:clamp(245px,28.2vw,450px)}\n.gallery-item:nth-child(even){margin-top:32px}\n.gallery-caption strong{font-size:17px;font-weight:600}\n.gallery-caption small{font-size:12px;letter-spacing:.04em}\n.view-icon{width:34px;height:34px;font-size:21px;border-color:#fff4}\n.gallery-controls{padding:12px 6% 0}\n.about{padding:100px 8%;gap:8%}\n.about-visual{padding-bottom:17%}\n.image-note{position:absolute;left:0;bottom:2%;max-width:52%;font-size:12px;color:#655954;line-height:1.45}\n.about-copy h2{font-size:clamp(65px,6.3vw,102px);line-height:.92}\n.about-copy .eyebrow{font-size:13px;letter-spacing:.1em}\n.faq{background:#ece5da;padding:78px 8%;gap:8%}\n.faq h2{font-family:var(--serif);font-weight:400;font-size:clamp(60px,6vw,96px);line-height:.9;letter-spacing:-.04em}\n.contact{min-height:560px;grid-template-columns:40% 60%}\n.contact-pic{height:100%;aspect-ratio:auto;align-self:stretch}\n.contact-copy{padding:70px 11%}\n.contact h2{font-size:clamp(70px,7.2vw,112px);line-height:.9}\n.contact-copy p{font-size:18px;max-width:370px;margin:24px 0}\n.contact-note{font-size:12px;color:#d1cbc1;margin-top:13px}\n.footer{padding-block:35px 24px}\n@media(max-width:950px){.header{gap:16px}.header nav{gap:22px}.hero h1{font-size:clamp(100px,14vw,156px)}.chapter h2{font-size:clamp(45px,6vw,66px)}.intro{gap:24px 35px}.contact{min-height:480px}.contact-copy{padding:45px 9%}}\n@media(max-width:700px){\nhtml{scroll-padding-top:71px}\n.header,.header.scrolled{padding:10px 5%;gap:10px}\n.header .brand{font-size:10px;gap:6px;letter-spacing:.04em}.header .brand .mark{font-size:35px}.header .brand small{font-size:9px}\n.header-cta{font-size:12px;padding:8px 10px;min-height:44px;letter-spacing:-.025em}\n.menu-toggle{flex:0 0 40px;padding:8px}.header nav{left:0;right:0;padding:12px 5% 18px;gap:0}.header nav a{font-size:16px;padding:12px 0}\n.hero{min-height:670px;height:100svh;max-height:900px}\n.hero-fallback{background-position:66% 40%}\n.hero-content{padding:100px 6% 100px}\n.location{font-size:11px;letter-spacing:.07em}\n.hero h1{font-size:clamp(70px,14.1vw,105px);margin-top:18px;letter-spacing:-.055em}\n.hero-sub{margin-top:18px}.hero-sub p{font-size:16px;max-width:100%;line-height:1.5}\n.hero-sub p br{display:none}.hero-actions{gap:16px;margin-top:20px;flex-wrap:wrap}\n.studio-cta{padding:14px 17px;font-size:14px}\n.hero-work{font-size:13px}\n.hero-bottom{bottom:18px;gap:10px}.hero-credit{font-size:11px;line-height:1.35;max-width:56%}.scroll-cue{font-size:12px;max-width:43%}\n.intro{padding:55px 6%;grid-template-columns:1fr;gap:16px}\n.intro-side{padding:0;border:0}.intro-main{gap:18px}.intro h2{font-size:clamp(52px,11vw,74px)}\n.intro-desc{font-size:16px}.trustline,.footnote{grid-column:1}.trustline{gap:12px;font-size:13px}.footnote{margin:0}\n.art-chapters{background:#ebdfd0;padding:0 6%}\n.chapter{min-height:0;padding:28px 0 36px;gap:13px}.chapter:before{margin-bottom:9px}.chapter h2{font-size:clamp(48px,10vw,72px)}.chapter h2 br{display:none}\n.chapter p{font-size:16px}\n.lookbook{padding:56px 0 37px}.lookbook-head{grid-template-columns:1fr;gap:18px}.lookbook h2{font-size:clamp(60px,12.8vw,88px)}\n.filters{gap:23px;flex-wrap:wrap}.gallery-disclaimer{margin-top:20px}\n.gallery{gap:14px;padding-top:14px}.gallery-item{flex-basis:74vw}.gallery-item:nth-child(even){margin-top:17px}.gallery-caption strong{font-size:16px}\n.about{padding:60px 6%;gap:29px}.about-visual{padding-bottom:18%}.about-copy h2{font-size:clamp(61px,13vw,90px)}.about-copy p{font-size:16px}\n.faq{padding:51px 6%;gap:22px}.faq h2{font-size:61px}\n.contact{display:grid;grid-template-columns:1fr;min-height:0}.contact-pic{height:auto;aspect-ratio:1.3;background-position:center 37%}\n.contact-copy{padding:45px 6% 52px}.contact h2{font-size:clamp(63px,14vw,88px)}.contact-copy p{font-size:16px;margin:20px 0}\n}\n@media(max-width:380px){.header .brand{font-size:9px}.header .brand .mark{font-size:30px}.header-cta{font-size:11px;padding-inline:8px}.menu-toggle{flex-basis:32px}.hero h1{font-size:65px}.hero-sub p{font-size:16px}.hero-actions{gap:12px}.hero-work{font-size:12px}}\n@media(prefers-reduced-motion:reduce){.header,.studio-cta{transition:none}.hero-fallback{translate:none!important}}\n.filter:not(.active):hover{border-color:transparent;color:#fff}\n.filter.active{color:var(--gold);border-color:var(--gold)}\n\n/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */\n@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-scroll-snap-strictness:proximity;--tw-border-style:solid;--tw-leading:initial;--tw-font-weight:initial;--tw-tracking:initial;--tw-duration:initial;--tw-ease:initial;--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-outline-style:solid}}}:root,:host{--color-white:#fff;--spacing:.25rem;--text-xs:.75rem;--text-xs--line-height:calc(1 / .75);--text-sm:.875rem;--text-sm--line-height:calc(1.25 / .875);--text-base:1rem;--text-base--line-height:calc(1.5 / 1);--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--text-3xl:1.875rem;--text-3xl--line-height:calc(2.25 / 1.875);--text-4xl:2.25rem;--text-4xl--line-height:calc(2.5 / 2.25);--text-5xl:3rem;--text-5xl--line-height:1;--font-weight-normal:400;--font-weight-medium:500;--tracking-wide:.025em;--leading-tight:1.25;--leading-relaxed:1.625;--ease-out:cubic-bezier(0, 0, .2, 1);--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4, 0, .2, 1)}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.top-0{top:0}.right-4{right:calc(var(--spacing) * 4)}.bottom-4{bottom:calc(var(--spacing) * 4)}.left-0{left:0}.mx-auto{margin-inline:auto}.mt-0{margin-top:0}.mt-2{margin-top:calc(var(--spacing) * 2)}.mt-3{margin-top:calc(var(--spacing) * 3)}.mt-4{margin-top:calc(var(--spacing) * 4)}.mt-5{margin-top:calc(var(--spacing) * 5)}.mt-8{margin-top:calc(var(--spacing) * 8)}.mt-10{margin-top:calc(var(--spacing) * 10)}.mt-12{margin-top:calc(var(--spacing) * 12)}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.inline-flex{display:inline-flex}.aspect-\\[3\\/4\\]{aspect-ratio:3/4}.aspect-\\[4\\/5\\]{aspect-ratio:4/5}.size-11{width:calc(var(--spacing) * 11);height:calc(var(--spacing) * 11)}.size-12{width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12)}.size-full{width:100%;height:100%}.h-0\\.5{height:calc(var(--spacing) * .5)}.h-full{height:100%}.min-h-11{min-height:calc(var(--spacing) * 11)}.w-1\\/4{width:25%}.w-\\[64vw\\]{width:64vw}.w-\\[66vw\\]{width:66vw}.w-\\[70vw\\]{width:70vw}.w-\\[76vw\\]{width:76vw}.w-\\[78vw\\]{width:78vw}.max-w-\\[360px\\]{max-width:360px}.max-w-\\[1600px\\]{max-width:1600px}.flex-1{flex:1}.shrink-0{flex-shrink:0}.grow-0{flex-grow:0}.cursor-grab{cursor:grab}.snap-x{scroll-snap-type:x var(--tw-scroll-snap-strictness)}.snap-mandatory{--tw-scroll-snap-strictness:mandatory}.snap-start{scroll-snap-align:start}.\\[scroll-padding-inline\\:1\\.5rem\\]{scroll-padding-inline:1.5rem}.\\[scrollbar-width\\:none\\]{scrollbar-width:none}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.place-items-center{place-items:center}.items-center{align-items:center}.items-end{align-items:flex-end}.items-start{align-items:flex-start}.justify-between{justify-content:space-between}.gap-3{gap:calc(var(--spacing) * 3)}.gap-4{gap:calc(var(--spacing) * 4)}.gap-5{gap:calc(var(--spacing) * 5)}.gap-6{gap:calc(var(--spacing) * 6)}.gap-7{gap:calc(var(--spacing) * 7)}.gap-8{gap:calc(var(--spacing) * 8)}.gap-x-6{column-gap:calc(var(--spacing) * 6)}.gap-y-1{row-gap:var(--spacing)}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.rounded-full{border-radius:2147483647px}.border{border-style:var(--tw-border-style);border-width:1px}.border-0{border-style:var(--tw-border-style);border-width:0}.border-y{border-block-style:var(--tw-border-style);border-block-width:1px}.border-t{border-top-style:var(--tw-border-style);border-top-width:1px}.border-b{border-bottom-style:var(--tw-border-style);border-bottom-width:1px}.border-solid{--tw-border-style:solid;border-style:solid}.border-\\[\\#77383b\\]{border-color:#77383b}.border-\\[\\#292522\\]\\/20{border-color:oklab(26.777% .00414943 .00699247/.2)}.border-\\[\\#292522\\]\\/30{border-color:oklab(26.777% .00414943 .00699247/.3)}.border-transparent{border-color:#0000}.bg-\\[\\#77383b\\]{background-color:#77383b}.bg-\\[\\#292522\\]\\/15{background-color:oklab(26.777% .00414943 .00699247/.15)}.bg-\\[\\#e5dcd0\\]{background-color:#e5dcd0}.bg-\\[\\#f7f3eb\\]{background-color:#f7f3eb}.bg-transparent{background-color:#0000}.object-cover{object-fit:cover}.p-0{padding:0}.px-0{padding-inline:0}.px-6{padding-inline:calc(var(--spacing) * 6)}.py-2{padding-block:calc(var(--spacing) * 2)}.py-3{padding-block:calc(var(--spacing) * 3)}.py-4{padding-block:calc(var(--spacing) * 4)}.py-16{padding-block:calc(var(--spacing) * 16)}.pt-1{padding-top:var(--spacing)}.pt-8{padding-top:calc(var(--spacing) * 8)}.pb-4{padding-bottom:calc(var(--spacing) * 4)}.pb-9{padding-bottom:calc(var(--spacing) * 9)}.text-left{text-align:left}.\\[font-family\\:var\\(--sans\\)\\]{font-family:var(--sans)}.\\[font-family\\:var\\(--serif\\)\\]{font-family:var(--serif)}.text-3xl{font-size:var(--text-3xl);line-height:var(--tw-leading,var(--text-3xl--line-height))}.text-4xl{font-size:var(--text-4xl);line-height:var(--tw-leading,var(--text-4xl--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.text-\\[clamp\\(26px\\,2\\.7vw\\,38px\\)\\]{font-size:clamp(26px,2.7vw,38px)}.text-\\[clamp\\(70px\\,11vw\\,168px\\)\\]{font-size:clamp(70px,11vw,168px)}.leading-\\[0\\.86\\]{--tw-leading:.86;line-height:.86}.leading-none{--tw-leading:1;line-height:1}.leading-relaxed{--tw-leading:var(--leading-relaxed);line-height:var(--leading-relaxed)}.leading-tight{--tw-leading:var(--leading-tight);line-height:var(--leading-tight)}.font-medium{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.font-normal{--tw-font-weight:var(--font-weight-normal);font-weight:var(--font-weight-normal)}.tracking-\\[-0\\.065em\\]{--tw-tracking:-.065em;letter-spacing:-.065em}.tracking-wide{--tw-tracking:var(--tracking-wide);letter-spacing:var(--tracking-wide)}.text-\\[\\#77383b\\]{color:#77383b}.text-\\[\\#292522\\]{color:#292522}.text-\\[\\#716760\\]{color:#716760}.transition-colors{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-transform{transition-property:transform,translate,scale,rotate;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.duration-300{--tw-duration:.3s;transition-duration:.3s}.duration-700{--tw-duration:.7s;transition-duration:.7s}.ease-out{--tw-ease:var(--ease-out);transition-timing-function:var(--ease-out)}@media (hover:hover){:is(:where(.group):hover .group-hover\\:translate-x-1){--tw-translate-x:var(--spacing);translate:var(--tw-translate-x) var(--tw-translate-y)}:is(:where(.group):hover .group-hover\\:-translate-y-1){--tw-translate-y:calc(var(--spacing) * -1);translate:var(--tw-translate-x) var(--tw-translate-y)}:is(:where(.group):hover .group-hover\\:scale-\\[1\\.045\\]){scale:1.045}.hover\\:border-\\[\\#77383b\\]:hover{border-color:#77383b}.hover\\:bg-\\[\\#77383b\\]:hover{background-color:#77383b}.hover\\:text-\\[\\#77383b\\]:hover{color:#77383b}.hover\\:text-white:hover{color:var(--color-white)}}.focus-visible\\:outline-2:focus-visible{outline-style:var(--tw-outline-style);outline-width:2px}.focus-visible\\:outline-offset-\\[-2px\\]:focus-visible{outline-offset:-2px}.focus-visible\\:outline-\\[\\#77383b\\]:focus-visible{outline-color:#77383b}.disabled\\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\\:opacity-30:disabled{opacity:.3}.aria-pressed\\:border-\\[\\#77383b\\][aria-pressed=true]{border-color:#77383b}.aria-pressed\\:text-\\[\\#77383b\\][aria-pressed=true]{color:#77383b}@media (prefers-reduced-motion:reduce){.motion-reduce\\:transform-none{transform:none}.motion-reduce\\:transition-none{transition-property:none}}@media (min-width:48rem){.md\\:mt-12{margin-top:calc(var(--spacing) * 12)}.md\\:mt-16{margin-top:calc(var(--spacing) * 16)}.md\\:mt-20{margin-top:calc(var(--spacing) * 20)}.md\\:mt-24{margin-top:calc(var(--spacing) * 24)}.md\\:inline{display:inline}.md\\:w-\\[min\\(23vw\\,325px\\)\\]{width:min(23vw,325px)}.md\\:w-\\[min\\(24vw\\,340px\\)\\]{width:min(24vw,340px)}.md\\:w-\\[min\\(25vw\\,350px\\)\\]{width:min(25vw,350px)}.md\\:w-\\[min\\(30vw\\,420px\\)\\]{width:min(30vw,420px)}.md\\:w-\\[min\\(34vw\\,480px\\)\\]{width:min(34vw,480px)}.md\\:\\[scroll-padding-inline\\:4rem\\]{scroll-padding-inline:4rem}.md\\:flex-row{flex-direction:row}.md\\:items-center{align-items:center}.md\\:gap-9{gap:calc(var(--spacing) * 9)}.md\\:gap-10{gap:calc(var(--spacing) * 10)}.md\\:gap-x-10{column-gap:calc(var(--spacing) * 10)}.md\\:px-16{padding-inline:calc(var(--spacing) * 16)}.md\\:py-5{padding-block:calc(var(--spacing) * 5)}.md\\:py-28{padding-block:calc(var(--spacing) * 28)}.md\\:text-4xl{font-size:var(--text-4xl);line-height:var(--tw-leading,var(--text-4xl--line-height))}.md\\:text-5xl{font-size:var(--text-5xl);line-height:var(--tw-leading,var(--text-5xl--line-height))}.md\\:text-base{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}}@media (min-width:64rem){.lg\\:grid-cols-\\[1\\.5fr_1fr\\]{grid-template-columns:1.5fr 1fr}.lg\\:gap-12{gap:calc(var(--spacing) * 12)}.lg\\:justify-self-end{justify-self:flex-end}.lg\\:pb-2{padding-bottom:calc(var(--spacing) * 2)}.lg\\:pb-14{padding-bottom:calc(var(--spacing) * 14)}}.\\[\\&\\.dragging\\]\\:cursor-grabbing.dragging{cursor:grabbing}.\\[\\&\\.dragging\\]\\:snap-none.dragging{scroll-snap-type:none}.\\[\\&\\.dragging\\]\\:select-none.dragging{-webkit-user-select:none;user-select:none}.\\[\\&\\:\\:-webkit-scrollbar\\]\\:hidden::-webkit-scrollbar{display:none}.\\[\\&\\[hidden\\]\\]\\:hidden[hidden]{display:none}@property --tw-scroll-snap-strictness{syntax:\"*\";inherits:false;initial-value:proximity}@property --tw-border-style{syntax:\"*\";inherits:false;initial-value:solid}@property --tw-leading{syntax:\"*\";inherits:false}@property --tw-font-weight{syntax:\"*\";inherits:false}@property --tw-tracking{syntax:\"*\";inherits:false}@property --tw-duration{syntax:\"*\";inherits:false}@property --tw-ease{syntax:\"*\";inherits:false}@property --tw-translate-x{syntax:\"*\";inherits:false;initial-value:0}@property --tw-translate-y{syntax:\"*\";inherits:false;initial-value:0}@property --tw-translate-z{syntax:\"*\";inherits:false;initial-value:0}@property --tw-outline-style{syntax:\"*\";inherits:false;initial-value:solid}\n\n.header .brand-with-svg{display:inline-flex;align-items:center;flex:0 0 auto;line-height:1;max-width:180px;min-width:90px;overflow:visible}\n.header .lash-brand-svg{display:block;width:clamp(110px,12vw,170px);height:auto;max-height:100px;overflow:visible;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}\n@media(max-width:680px){.header .brand-with-svg{max-width:115px;min-width:0}.header .lash-brand-svg{width:110px;max-height:78px}.header{gap:12px}}\n\n\n.about-page .header{position:sticky;top:0;background:var(--deep);padding:12px 5.5%;box-shadow:none}\n.about-page .header nav a[aria-current=\"page\"]{color:var(--gold)}\n.about-page .header nav a[aria-current=\"page\"]::after{right:0}\n.artist-hero{padding:clamp(35px,5vw,78px) 6% clamp(60px,7vw,96px)}\n.artist-hero-inner,.artist-story-inner{max-width:1500px;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(32px,6vw,96px);align-items:center}\n.artist-kicker{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#e0c795;font-weight:600;margin-bottom:32px}\n.artist-hero h1{font-family:var(--serif);font-size:clamp(95px,12vw,184px);line-height:.85;letter-spacing:-.06em;font-weight:400;overflow-wrap:normal}\n.artist-hero h1 em{display:block;color:#e0c795;font-weight:400;line-height:1.0}\n.artist-hero-lede{font-size:clamp(17px,1.7vw,23px);line-height:1.6;max-width:440px;margin-top:28px;color:#eee6da}\n.artist-location{font-size:14px;color:#c7c7be;margin-top:14px}\n.artist-jump{display:inline-flex;gap:25px;align-items:center;border-bottom:1px solid #e0c795;padding:12px 0;min-height:44px;color:#e0c795;font-size:14px;margin-top:24px}\n.artist-hero-figure,.artist-story-figure{}\n.artist-image-mask{aspect-ratio:4/4.8;background:#3e3632;max-height:680px}\n.artist-hero-photo{inset:0;transition:transform .9s ease}\n.artist-image-mask:hover .artist-hero-photo{transform:scale(1.035)}\n.artist-hero-figure figcaption,.artist-story-figure figcaption{font-size:11px;line-height:1.5;margin-top:10px;color:#c8c2b9}\n.artist-story{padding:clamp(64px,8vw,130px) 6%}\n.artist-story-inner{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);align-items:center}\n.artist-story h2,.artist-contact h2{font-family:var(--serif);font-size:clamp(65px,7.6vw,118px);line-height:1.02;letter-spacing:-.055em;margin-bottom:32px;font-weight:400}\n.artist-story h2 em{color:#77383b;font-weight:400}\n.artist-story p{font-size:16px;line-height:1.8;max-width:500px;margin:0 0 16px;color:#555957}\n.artist-source{display:inline-flex;align-items:center;min-height:44px;margin-top:16px;color:#77383b}\n.artist-detail{aspect-ratio:5/4;background-size:cover;background-position:center;max-height:530px}\n.artist-story-figure figcaption{color:#64615c}\n.artist-services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,48px);max-width:1500px;margin:clamp(45px,6vw,95px) auto 0}\n.artist-services a{display:flex;align-items:center;justify-content:space-between;gap:14px;border-block:1px solid #cfc5b7;padding:20px 0;font-size:clamp(14px,1.6vw,19px);min-height:64px}\n.artist-services a:hover{color:#77383b}\n.artist-contact{align-items:end;gap:35px;padding:clamp(50px,6vw,100px) 6%}\n.artist-contact h2{margin-bottom:18px}.artist-contact h2 em{color:#77383b}.artist-contact p{font-size:16px}\n.artist-contact-action{gap:13px;align-items:flex-start}\n.artist-contact-action>span{color:#5d554d;font-size:12px}.artist-contact-action>a{font-size:14px;text-decoration:underline;text-underline-offset:4px;color:#77383b}\n@media(max-width:900px){.artist-hero-inner,.artist-story-inner{gap:35px}.artist-hero h1{font-size:clamp(80px,11vw,130px)}.artist-story h2{font-size:clamp(60px,8vw,88px)}}\n@media(max-width:700px){.about-page .header{padding:10px 5%;gap:10px}.artist-hero-inner,.artist-story-inner{grid-template-columns:1fr;gap:32px}.artist-hero h1{font-size:clamp(78px,17vw,120px)}.artist-kicker{margin-bottom:22px}.artist-hero-lede{margin-top:20px}.artist-image-mask{aspect-ratio:5/4}.artist-story h2,.artist-contact h2{font-size:clamp(56px,12vw,82px);margin-bottom:22px}.artist-services{grid-template-columns:1fr;gap:0}.artist-services a{border-bottom:0}.artist-services a:last-child{border-bottom:1px solid #cfc5b7}.artist-contact{flex-direction:column;align-items:flex-start}.artist-story p{font-size:15px}}\n@media(prefers-reduced-motion:reduce){.artist-hero-photo{transition:none!important;transform:none!important}}\n\n\n/* Editorial refinement: retain the existing navy, cream, gold and serif typography. */\n.artist-hero{padding-top:clamp(36px,4.5vw,72px);padding-bottom:clamp(54px,6vw,92px)}\n.artist-hero-inner{grid-template-columns:minmax(0,1.04fr) minmax(0,.96fr);gap:clamp(28px,6vw,92px)}\n.artist-hero h1{font-size:clamp(88px,11vw,168px);line-height:.9}\n.artist-title-line{display:block;overflow:clip;padding-block:.035em .12em;margin-bottom:-.18em}\n.artist-title-line:last-child{margin-bottom:-.08em}.artist-title-line>span,.artist-title-line>em{display:block;line-height:1.02}\n.artist-hero-lede{max-width:500px}\n.artist-image-mask{aspect-ratio:4/4.55}\n.artist-hero-photo{inset:-14px;transform:translate3d(0,var(--portrait-shift,0px),0) scale(1.025);transition:scale .7s ease}\n.artist-image-mask:hover .artist-hero-photo{transform:translate3d(0,var(--portrait-shift,0px),0) scale(1.025);scale:1.025}\n.artist-story{scroll-margin-top:130px}\n.artist-story h2{font-size:clamp(62px,7vw,108px)}\n.artist-story-inner{gap:clamp(35px,7vw,110px)}\n.artist-detail-mask{background:#cfc0af}\n.artist-detail{transition:scale .7s cubic-bezier(.2,.7,.2,1)}\n.artist-detail-mask:hover .artist-detail{scale:1.04}\n.artist-services a{position:relative;isolation:isolate;transition:color .25s ease}\n.artist-services a::after{content:\"\";position:absolute;inset:auto 0 -1px;height:1px;background:#77383b;transform:scaleX(0);transform-origin:left;transition:transform .38s ease}\n.artist-services a:hover::after,.artist-services a:focus-visible::after{transform:scaleX(1)}\n.artist-services a span:last-child,.artist-jump span{display:inline-block;transition:transform .25s ease}\n.artist-services a:hover span:last-child{transform:translateX(5px)}\n.artist-jump:hover span{transform:translateY(4px)}\n.artist-contact{padding-block:clamp(55px,6.5vw,100px)}\n.artist-contact h2{font-size:clamp(65px,7.6vw,112px)}\n.artist-contact-action{}\n.about-page a:focus-visible,.about-page button:focus-visible{outline:2px solid currentColor;outline-offset:5px}\n@keyframes about-title-in{from{transform:translate3d(0,108%,0);opacity:0}to{transform:translate3d(0,0,0);opacity:1}}\n@keyframes about-fade-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}\n@keyframes about-image-in{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0)}}\n@keyframes about-image-scale{from{scale:1.09}to{scale:1}}\n.about-motion .artist-title-line>span{animation:about-title-in .9s cubic-bezier(.16,1,.3,1) .1s both}\n.about-motion .artist-title-line>em{animation:about-title-in 1s cubic-bezier(.16,1,.3,1) .23s both}\n.about-motion [data-about-hero=\"intro\"]{animation:about-fade-up .65s ease both}\n.about-motion [data-about-hero=\"lede\"]{animation:about-fade-up .7s ease .38s both}\n.about-motion [data-about-hero=\"location\"]{animation:about-fade-up .7s ease .46s both}\n.about-motion [data-about-hero=\"jump\"]{animation:about-fade-up .7s ease .54s both}\n.about-motion .artist-image-mask{animation:about-image-in 1.1s cubic-bezier(.72,0,.15,1) .1s both}\n.about-motion .artist-hero-photo{animation:about-image-scale 1.5s cubic-bezier(.2,.75,.2,1) .12s backwards}\n.about-motion .artist-hero-figure figcaption{animation:about-fade-up .6s ease .7s both}\n.about-motion [data-about-reveal]{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .9s cubic-bezier(.16,1,.3,1)}\n.about-motion [data-about-reveal].about-visible,.about-motion [data-about-reveal]:focus-within{opacity:1;transform:translateY(0)}\n.about-motion .artist-story p:nth-of-type(2){transition-delay:.06s}\n.about-motion .artist-services a:nth-child(2){transition-delay:.08s}\n.about-motion .artist-services a:nth-child(3){transition-delay:.16s}\n.about-motion .artist-story-figure .artist-detail-mask{clip-path:inset(0 100% 0 0);transition:clip-path 1s cubic-bezier(.72,0,.15,1)}\n.about-motion .artist-story-figure.about-visible .artist-detail-mask{clip-path:inset(0)}\n@media(max-width:900px){.artist-hero h1{font-size:clamp(76px,11vw,130px)}.artist-story h2{font-size:clamp(58px,8vw,88px)}}\n@media(max-width:700px){.artist-hero-inner{grid-template-columns:1fr;gap:27px}.artist-hero h1{font-size:clamp(74px,17vw,118px)}.artist-hero-lede{margin-top:17px}.artist-hero .artist-jump{margin-top:17px}.artist-image-mask{aspect-ratio:5/4}.artist-hero-photo{inset:0;transform:none}.artist-image-mask:hover .artist-hero-photo{transform:none}.artist-story,.artist-contact{padding-block:57px}.artist-story h2,.artist-contact h2{font-size:clamp(54px,12vw,82px)}.artist-story{scroll-margin-top:100px}.artist-story-inner{gap:29px}}\n@media(prefers-reduced-motion:reduce){.about-page-main *,.about-page-main *::after,.about-page-main *::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}.about-page-main [data-about-reveal]{opacity:1!important;transform:none!important}.artist-detail-mask,.artist-image-mask{clip-path:none!important}.artist-hero-photo{transform:none!important;scale:1!important}}\n\n\n/* Consistent editorial rhythm. Scoped to the About page only. */\n.about-page{--about-gutter:clamp(22px,5.5vw,96px);--about-section-gap:clamp(72px,8vw,124px)}\n.about-page *, .about-page *::before,.about-page *::after{box-sizing:border-box}\n.about-page .header{padding:10px var(--about-gutter);gap:clamp(16px,2.5vw,36px);min-height:90px}\n.about-page .header nav{gap:clamp(15px,2.3vw,36px)}\n.artist-hero,.artist-story,.artist-contact{padding-inline:var(--about-gutter)}\n.artist-hero{padding-block:clamp(55px,6.2vw,96px) clamp(76px,7.5vw,112px)}\n.artist-hero-inner,.artist-story-inner{max-width:1400px;gap:clamp(42px,5.5vw,88px)}\n.artist-hero-copy,.artist-story-inner>div{min-width:0}\n.artist-kicker{margin:0 0 clamp(22px,2.5vw,38px);line-height:1.5}\n.artist-hero h1{font-size:clamp(76px,10.2vw,154px);line-height:.98;letter-spacing:-.057em;margin:0}\n.artist-title-line,.artist-title-line:last-child{margin:0;padding:.025em 0 .075em;overflow:hidden}\n.artist-title-line>span,.artist-title-line>em{line-height:1.06}\n.artist-hero-lede{margin:clamp(22px,2.5vw,36px) 0 0;max-width:480px;line-height:1.55}\n.artist-location{margin:12px 0 0;line-height:1.65}\n.artist-jump{margin-top:clamp(22px,2.5vw,35px);gap:22px}\n.artist-hero-figure,.artist-story-figure{}\n.artist-image-mask{aspect-ratio:4 / 4.65;max-height:620px}\n.artist-hero-figure figcaption,.artist-story-figure figcaption{margin-top:12px;line-height:1.55}\n.artist-story{padding-block:var(--about-section-gap)}\n.artist-story-inner{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)}\n.artist-story h2{font-size:clamp(62px,6.8vw,106px);line-height:1.06;letter-spacing:-.05em;margin:0 0 clamp(24px,3vw,40px)}\n.artist-story p{margin:0 0 18px;max-width:510px;line-height:1.8}\n.artist-source{margin-top:10px}\n.artist-services{max-width:1400px;margin:clamp(52px,6vw,90px) auto 0;gap:clamp(20px,3vw,48px)}\n.artist-services a{padding-block:21px;line-height:1.4;min-height:70px}\n.artist-contact{align-items:center;gap:clamp(32px,5vw,84px);padding-block:clamp(72px,7vw,112px)}\n.artist-contact>div:first-child{min-width:0}\n.artist-contact h2{font-size:clamp(64px,7.1vw,108px);line-height:1.05;margin:0 0 22px}\n.artist-contact p{line-height:1.7;margin:0;max-width:480px}\n.artist-contact-action{flex:0 0 auto;gap:14px}\n.artist-contact-action>span{line-height:1.5}\n@media(max-width:1050px){\n .artist-hero-inner,.artist-story-inner{gap:clamp(28px,4vw,50px)}\n .artist-hero h1{font-size:clamp(70px,9.5vw,112px)}\n .artist-story h2{font-size:clamp(55px,6.7vw,85px)}\n .artist-contact h2{font-size:clamp(58px,7vw,90px)}\n}\n@media(max-width:700px){\n .about-page{--about-gutter:clamp(20px,5vw,32px);--about-section-gap:65px}\n .about-page .header{min-height:76px;padding:9px var(--about-gutter);gap:12px}\n .artist-hero{padding-block:48px 66px}\n .artist-hero-inner,.artist-story-inner{grid-template-columns:minmax(0,1fr);gap:33px}\n .artist-hero h1{font-size:clamp(66px,16vw,108px)}\n .artist-kicker{font-size:11px;margin-bottom:20px}\n .artist-hero-lede{font-size:17px;line-height:1.6;margin-top:20px}\n .artist-location{font-size:13px;margin-top:12px}\n .artist-jump{margin-top:18px}\n .artist-image-mask{aspect-ratio:5 / 4.25;max-height:none}\n .artist-story h2,.artist-contact h2{font-size:clamp(49px,11.5vw,78px);line-height:1.07;margin-bottom:24px}\n .artist-story p{font-size:15px;line-height:1.75;margin-bottom:15px}\n .artist-services{grid-template-columns:1fr;gap:0;margin-top:42px}\n .artist-services a{padding-block:19px;min-height:64px;border-bottom:0}\n .artist-services a:last-child{border-bottom:1px solid #cfc5b7}\n .artist-contact{flex-direction:column;align-items:flex-start;gap:32px;padding-block:65px}\n .artist-contact-action{width:100%;align-items:flex-start}\n .artist-contact-action .studio-cta{max-width:100%}\n}\n@media(max-width:380px){\n .artist-hero h1{font-size:clamp(61px,16vw,72px)}\n .artist-story h2,.artist-contact h2{font-size:clamp(45px,11vw,56px)}\n .artist-hero{padding-top:36px}\n}\n\n\n/* Keep V22 spacing and typography; add a new layer of editorial motion. */\nhtml{--artist-header-height:120px}\n.artist-story{scroll-margin-top:calc(var(--artist-header-height) + 22px)}\n.artist-image-mask{}\n.artist-image-mask::after,.artist-detail-mask::after{content:\"\";position:absolute;inset:0;pointer-events:none;background:#b69b83;transform:scaleX(0);transform-origin:right;z-index:2}\n.artist-image-mask::after{background:#d8bd8b}\n.artist-detail-mask{--detail-reveal:0%}\n.artist-detail{transform:translate3d(0,var(--detail-drift,0px),0) scale(1.05)}\n.artist-detail-transition{clip-path:inset(0 calc(100% - var(--detail-reveal)) 0 0);transform:translate3d(0,var(--detail-drift,0px),0) scale(1.05)}\n.artist-detail-mask:hover .artist-detail{scale:1.025}\n.artist-story h2 .artist-title-line,.artist-contact h2 .artist-title-line{padding-block:.01em .10em;margin-bottom:-.10em}\n.artist-story h2 .artist-title-line:last-child,.artist-contact h2 .artist-title-line:last-child{margin-bottom:0}\n.artist-specialties{max-width:1400px;margin:clamp(58px,6.5vw,96px) auto 0}\n.artist-specialties-heading{align-items:end;gap:16px;margin-bottom:22px}\n.artist-specialties-heading h3{font-family:var(--serif);font-size:clamp(34px,4vw,60px);font-weight:400;letter-spacing:-.045em;line-height:1}\n.artist-specialties-heading>a{font-size:14px;color:#77383b;display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #77383b;white-space:nowrap;min-height:44px}\n.artist-services{display:flex;gap:clamp(13px,2vw,28px);margin:0;align-items:stretch}\n.artist-services>a,.artist-services>a:last-child{display:flex;flex-direction:column;align-items:stretch;justify-content:start;flex:1 1 0;min-width:0;gap:0;padding:0;border:0;border-bottom:1px solid #cfc5b7;transition:flex-grow .65s cubic-bezier(.2,.75,.2,1),color .25s ease}\n.artist-service-image{height:clamp(230px,25vw,350px)}\n.artist-service-image .photo{position:absolute;inset:0;background-position:center;background-size:cover;transform:scale(1.025);transition:transform .75s cubic-bezier(.2,.75,.2,1)}\n.artist-service-caption{gap:10px;min-height:66px;font-size:clamp(14px,1.4vw,19px);line-height:1.35}\n.artist-service-arrow{font-size:19px;flex:none}\n.artist-services>a:hover .photo,.artist-services>a:focus-visible .photo{transform:scale(1.10)}\n.artist-gallery-note{font-size:12px!important;color:#655f56;margin:12px 0 0!important}\n.artist-contact .studio-cta{position:relative;isolation:isolate;overflow:hidden;transition:color .32s ease}\n.artist-contact .studio-cta::before{content:\"\";position:absolute;inset:0;background:#77383b;z-index:-1;transform:scaleX(0);transform-origin:left;transition:transform .38s cubic-bezier(.2,.75,.2,1)}\n.artist-contact .studio-cta:hover,.artist-contact .studio-cta:focus-visible{color:#fff}\n.artist-contact .studio-cta:hover::before,.artist-contact .studio-cta:focus-visible::before{transform:scaleX(1)}\n@keyframes artist-curtain{from{transform:scaleX(1)}to{transform:scaleX(0)}}\n@keyframes artist-panel-reveal{from{clip-path:inset(100% 0 0 0)}to{clip-path:inset(0)}}\n.about-motion .artist-image-mask{animation:about-image-in .95s cubic-bezier(.76,0,.24,1) .05s both}\n.about-motion .artist-image-mask::after{animation:artist-curtain 1.05s cubic-bezier(.76,0,.24,1) .15s both}\n.about-motion .artist-hero-photo{animation:about-image-scale 1.65s cubic-bezier(.2,.75,.2,1) .12s backwards}\n.about-motion .artist-story h2:not(.about-visible) .artist-title-line>*,.about-motion .artist-contact>div:not(.about-visible) .artist-title-line>*{transform:translateY(108%);opacity:0}\n.about-motion .artist-story h2.about-visible .artist-title-line>span,.about-motion .artist-contact>div.about-visible .artist-title-line>span{animation:about-title-in .86s cubic-bezier(.16,1,.3,1) .06s both}\n.about-motion .artist-story h2.about-visible .artist-title-line>em,.about-motion .artist-contact>div.about-visible .artist-title-line>em{animation:about-title-in .94s cubic-bezier(.16,1,.3,1) .19s both}\n.about-motion .artist-story-figure:not(.about-visible) .artist-detail-mask::after{transform:scaleX(1)}\n.about-motion .artist-story-figure.about-visible .artist-detail-mask::after{animation:artist-curtain .95s cubic-bezier(.76,0,.24,1) .1s both}\n.about-motion .artist-services a:not(.about-visible) .artist-service-image{clip-path:inset(100% 0 0 0)}\n.about-motion .artist-services a.about-visible .artist-service-image{animation:artist-panel-reveal .9s cubic-bezier(.76,0,.24,1) var(--artist-panel-delay,0s) both}\n.artist-services a:nth-child(2){--artist-panel-delay:.08s}.artist-services a:nth-child(3){--artist-panel-delay:.16s}\n.about-motion .artist-services a:focus-visible{opacity:1!important;transform:none!important}\n.about-motion .artist-services a:focus-visible .artist-service-image{clip-path:none!important;animation:none!important}\n@media(min-width:901px) and (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){\n .artist-services>a:hover{flex-grow:1.36}\n}\n@media(min-width:901px) and (prefers-reduced-motion:no-preference){.artist-services>a:focus-visible{flex-grow:1.36}}\n@media(max-width:900px){.artist-service-image{height:clamp(180px,28vw,260px)}}\n@media(max-width:700px){\n .artist-specialties{margin-top:42px}\n .artist-specialties-heading{margin-bottom:17px;align-items:center}\n .artist-specialties-heading h3{font-size:clamp(31px,8vw,45px)}\n .artist-specialties-heading>a{font-size:12px}\n .artist-services{display:grid;grid-template-columns:minmax(0,1fr);gap:20px}\n .artist-service-image{height:auto;aspect-ratio:16/9}\n .artist-service-caption{min-height:56px}\n .artist-detail,.artist-detail-transition{transform:none}\n}\n@media(prefers-reduced-motion:reduce){\n html{scroll-behavior:auto!important}\n .artist-detail-transition{clip-path:inset(0 100% 0 0)!important}\n .artist-image-mask::after,.artist-detail-mask::after{transform:scaleX(0)!important}\n .about-page-main .artist-title-line>*{transform:none!important;opacity:1!important}\n .artist-service-image{clip-path:none!important}\n .artist-detail{transform:none!important;scale:1!important}\n}\n";
+/* ------------------------------------------------------------------ */
+/*  Typed content constants                                            */
+/* ------------------------------------------------------------------ */
+const IMG = {
+  portrait: "/assets/about-v24/3a5a4d7a8a44.jpg",
+  editorial: "/assets/about-v24/3f9c0b81ea42.jpg",
+  texture: "/assets/about-v24/3b94f4ec0cae.jpg",
+  bridal: "/assets/about-v24/6c831e7e3db2.jpg",
+  bts: "/assets/about-v24/2874b621c758.jpg",
+} as const;
 
+const services = [
+  {
+    href: "/service#bridal",
+    title: "Bridal makeup",
+    image: IMG.bridal,
+    description:
+      "Wedding-morning artistry and finished portraits.",
+  },
+  {
+    href: "/service#editorial",
+    title: "Editorial & commercial",
+    image: IMG.editorial,
+    description:
+      "Editorial, commercial and campaign beauty.",
+  },
+  {
+    href: "/service#film",
+    title: "Film & television",
+    image: IMG.bts,
+    description:
+      "On-set makeup for film and television.",
+  },
+] as const;
+
+const BEHIND_ITEMS = [
+  {
+    id: "bts-1",
+    src: IMG.texture,
+    alt: "Illustrative makeup pigments and textures",
+    caption: "Illustrative palette & pigment textures.",
+  },
+  {
+    id: "bts-2",
+    src: IMG.bts,
+    alt: "Illustrative behind-the-scenes makeup application",
+    caption: "Illustrative behind-the-scenes application.",
+  },
+  {
+    id: "bts-3",
+    src: IMG.portrait,
+    alt: "Illustrative finished beauty portrait",
+    caption: "Illustrative finished look.",
+  },
+] as const;
+
+/* Verified facts — reused from the existing About page content.        */
+/* Do not invent additional entries.                                   */
+const TRUST_FACTS: [string, string][] = [
+  ["Artist", "Sammie Peterson"],
+  ["Based", "Dallas–Fort Worth, Texas"],
+  [
+    "Experience",
+    "Over 15 years reported in public vendor profiles",
+  ],
+  [
+    "Disciplines",
+    "Bridal, editorial, commercial, film and television",
+  ],
+];
+const KNOT_URL =
+  "https://www.theknot.com/marketplace/lash-makeup-fort-worth-tx-2076178";
+
+/* Philosophy copy — sourced from prompt, no invented quotations.      */
+const PHILOSOPHY_HEADING = "Makeup that looks like you.";
+const PHILOSOPHY_BODY =
+  "The look begins with the individual’s features, personal style and occasion.";
+
+/* ------------------------------------------------------------------ */
+/*  Residual CSS — only what Tailwind can't inline                     */
+/* ------------------------------------------------------------------ */
+const residualStyles = `
+@font-face{font-family:StudioSerif;src:url('/assets/about-v24/7b99138ffa3b.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:StudioSerif;src:url('/assets/about-v24/64af109bd585.ttf') format('truetype');font-style:italic;font-weight:400;font-display:swap}
+@font-face{font-family:StudioSans;src:url('/assets/about-v24/b5e3105945aa.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:StudioSans;src:url('/assets/about-v24/42f1d9457585.ttf') format('truetype');font-style:normal;font-weight:600 800;font-display:swap}
+
+.about-page{--serif:StudioSerif,Georgia,serif;--sans:StudioSans,Arial,sans-serif;--artist-header-height:120px;--artist-header-space:120px}
+.about-page a{color:inherit;text-decoration:none}
+.about-page .header{position:absolute;inset:0 0 auto;z-index:5;color:#f5f0e6;display:flex;align-items:center;justify-content:space-between;margin:0 5.5%;padding:28px 0;border-bottom:1px solid #fff3;gap:40px}
+.about-page .header .brand-with-svg{display:inline-flex;align-items:center;flex:0 0 auto;line-height:1;max-width:180px;min-width:90px;overflow:visible}
+.about-page .header .lash-brand-svg{display:block;width:clamp(110px,12vw,170px);height:auto;max-height:100px;overflow:visible;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
+.about-page .header nav{display:flex;gap:34px;font-size:14px}
+.about-page .header nav a{padding:10px 0;position:relative}
+.about-page .header nav a::after{content:"";height:1px;background:currentColor;position:absolute;left:0;bottom:3px;right:100%;transition:right .35s}
+.about-page .header nav a:hover::after{right:0}
+.about-page .header-cta{color:#fff;background:none;border:1px solid #e0c6909c;border-radius:100px;padding:12px 24px;display:flex;align-items:center;gap:18px}
+.about-page .menu-toggle{display:none;width:44px;height:44px;border:0;background:none;padding:11px}
+.about-page .menu-toggle span{display:block;height:1px;background:#fff;margin:7px 0}
+.about-page .footer{background:#101c2a;color:#e9e4d9;padding:45px 6% 24px;border-top:1px solid #ffffff30;display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.about-page .footer .brand{display:inline-flex}
+.about-page .footer p{color:#c2beb6;font-size:13px;margin-top:13px}
+.about-page .footer>p{grid-column:1/-1;border-top:1px solid #ffffff30;padding-top:18px}
+.about-page .footer-links{display:flex;align-items:flex-start;justify-content:flex-end;flex-wrap:wrap;gap:24px;font-size:14px}
+.about-page .footer a:hover{color:#e0c795}
+html:has(.about-page){scrollbar-gutter:stable}
+body:has(.about-page #enquiry[open]){overflow:hidden}
+.about-page :is(.about-page-main,#enquiry) button{cursor:pointer}
+.about-page :is(.about-page-main,#enquiry) :is(button,a,input,select,textarea):focus-visible{outline:2px solid #77383b;outline-offset:4px}
+.about-page .artist-hero :is(a,button):focus-visible{outline-color:#e0c795}
+.about-page #main{scroll-margin-top:var(--artist-header-height)}
+.about-page #enquiry .enquiry-inner{padding-top:58px}
+.about-page #enquiry :is(input:not([type="checkbox"]),select,textarea){scroll-margin-top:12px}
+.about-page #enquiry :is(input,select,textarea):user-invalid{border-color:#9c4343}
+.about-page #enquiry .enquiry-close:hover{background:#e7ddcf}
+.about-page #enquiry .form-actions button:hover{border-color:#77383b}
+@media print{
+ .about-page .about-page-main *{opacity:1!important;transform:none!important;clip-path:none!important}
+ .about-page .artist-curtain,.about-page .artist-detail-transition{display:none!important}
+}
+
+.about-page #enquiry::backdrop{background:#08151dcc;backdrop-filter:blur(4px)}
+
+/* Physical curtain layers allow GSAP to animate them directly. */
+.about-page .artist-curtain{position:absolute;inset:0;pointer-events:none;background:#b69b83;transform:scaleX(0);transform-origin:right;z-index:2}
+.about-page .artist-image-mask .artist-curtain{background:#d8bd8b}
+.about-page .artist-hero-photo{scale:var(--hero-zoom,1)}
+.about-page .artist-detail-transition{clip-path:inset(0 100% 0 0)}
+/* Transformation overlay — hidden by default, revealed on scroll. */
+.about-page .artist-transform-overlay{clip-path:inset(0 100% 0 0);will-change:clip-path}
+/* Focus must always be visible, even before a scroll animation has fired. */
+.about-page [data-about-reveal]:focus-visible,
+.about-page [data-about-hero]:focus-visible{opacity:1!important;transform:none!important}
+.about-page .artist-services a:focus-visible .artist-service-image{clip-path:none!important}
+
+.about-page .artist-contact .studio-cta::before{content:"";position:absolute;inset:0;background:#77383b;z-index:-1;transform:scaleX(0);transform-origin:left;transition:transform .38s cubic-bezier(.2,.75,.2,1)}
+.about-page .artist-contact .studio-cta:hover,.about-page .artist-contact .studio-cta:focus-visible{color:#fff}
+.about-page .artist-contact .studio-cta:hover::before,.about-page .artist-contact .studio-cta:focus-visible::before{transform:scaleX(1)}
+
+.about-page .text-link{position:relative}
+.about-page .text-link::after{content:"";height:1px;background:currentColor;position:absolute;left:0;bottom:-1px;right:100%;transition:right .35s}
+.about-page .text-link:hover::after,.about-page .text-link:focus-visible::after{right:0}
+
+.about-page .artist-services a::after{content:"";position:absolute;inset:auto 0 -1px;height:1px;background:#77383b;transform:scaleX(0);transform-origin:left;transition:transform .38s ease}
+.about-page .artist-services a:hover::after,.about-page .artist-services a:focus-visible::after{transform:scaleX(1)}
+
+/* Panels — GSAP owns flexGrow. Base sizing here. */
+.about-page .artist-panel{flex:1 1 0;min-width:0}
+
+/* Layout guards for long headings and small screens */
+.about-page :is(.artist-hero,.artist-story,.artist-contact,.artist-transform,.artist-philosophy,.artist-panels,.artist-behind,.artist-trust) h1,
+.about-page :is(.artist-hero,.artist-story,.artist-contact,.artist-transform,.artist-philosophy,.artist-panels,.artist-behind,.artist-trust) h2{overflow-wrap:break-word}
+.about-page .artist-specialties-heading{flex-wrap:wrap}
+.about-page #main:focus,.about-page #artist-story:focus{outline:none}
+.about-page #enquiry .enquiry-inner{padding-inline:clamp(16px,5vw,35px)}
+.about-page #enquiry .form-actions{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+.about-page #enquiry .form-actions button{padding-inline:10px}
+
+/* Responsive (complex multi-property rules kept here) */
+@media(max-width:1050px){
+ .about-page .artist-hero-inner,.about-page .artist-story-inner{gap:clamp(28px,4vw,50px)}
+ .about-page .artist-hero h1{font-size:clamp(70px,9.5vw,112px)}
+ .about-page .artist-story h2,.about-page .artist-transform h2,.about-page .artist-philosophy h2{font-size:clamp(55px,6.7vw,85px)}
+ .about-page .artist-contact h2{font-size:clamp(58px,7vw,90px)}
+}
+@media(max-width:900px){
+ .about-page .artist-service-image{height:clamp(180px,28vw,260px)}
+}
+@media(max-width:850px){
+ .about-page .artist-hero{padding-top:calc(var(--artist-header-space,76px) + 32px);padding-bottom:66px}
+ .about-page .artist-hero-inner,.about-page .artist-story-inner{grid-template-columns:minmax(0,1fr);gap:33px}
+ .about-page .artist-hero h1{font-size:clamp(58px,14vw,108px)}
+ .about-page .artist-kicker{font-size:11px;margin-bottom:20px}
+ .about-page .artist-hero-lede{font-size:17px;line-height:1.6;margin-top:20px}
+ .about-page .artist-location{font-size:13px;margin-top:12px}
+ .about-page .artist-jump{margin-top:18px}
+ .about-page .artist-image-mask{aspect-ratio:5 / 4.25;max-height:none}
+ .about-page .artist-hero-photo{inset:0;transform:none}
+ .about-page .artist-story h2,.about-page .artist-transform h2,.about-page .artist-philosophy h2,.about-page .artist-contact h2{font-size:clamp(49px,11.5vw,78px);line-height:1.07;margin-bottom:24px}
+ .about-page .artist-story p{font-size:15px;line-height:1.75;margin-bottom:15px}
+ .about-page .artist-specialties{margin-top:42px}
+ .about-page .artist-specialties-heading{margin-bottom:17px;align-items:center}
+ .about-page .artist-specialties-heading h3{font-size:clamp(31px,8vw,45px)}
+ .about-page .artist-specialties-heading>a{font-size:12px}
+ .about-page .artist-contact{padding-block:65px}
+ .about-page .artist-contact-inner{flex-direction:column;align-items:flex-start;gap:32px}
+ .about-page .artist-contact-action{width:100%;align-items:flex-start}
+ .about-page .artist-detail,.about-page .artist-detail-transition{transform:none}
+ .about-page .artist-detail-transition{display:none}
+}
+@media(max-width:700px){
+ .about-page .header{min-height:76px;padding:9px 5%;gap:12px}
+ .about-page .header nav{display:none}
+ .about-page .header .brand-with-svg{max-width:115px;min-width:0}
+ .about-page .header .lash-brand-svg{width:110px;max-height:78px}
+ .about-page .header-cta{padding:9px 14px;font-size:12px}
+ .about-page .menu-toggle{display:block}
+ .about-page .header nav.open{position:absolute;display:flex;top:76px;left:0;right:0;margin:0;padding:16px 5%;background:#101c2a;flex-direction:column;gap:4px}
+ .about-page .footer{grid-template-columns:1fr;gap:20px;font-size:14px;padding-block:35px 24px}
+ .about-page .footer-links{justify-content:flex-start;gap:18px}
+}
+@media(max-width:620px){
+ .about-page .artist-contact-action .studio-cta{width:100%}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .about-page .artist-services a:hover .photo{transform:scale(1.06)}
+ .about-page .artist-services a:hover .artist-service-arrow{transform:translateX(4px)}
+}
+.about-page .artist-service-arrow{transition:transform .25s ease}
+
+/* Reduced motion: transform section shows both photos stacked; */
+/* the overlay is not clipped, and no scroll animation runs.    */
+@media(prefers-reduced-motion:reduce){
+ .about-page :is(.about-page-main,#enquiry) *,
+ .about-page :is(.about-page-main,#enquiry) *::after,
+ .about-page :is(.about-page-main,#enquiry) *::before{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+ .about-page .about-page-main [data-about-reveal],.about-page .about-page-main [data-about-hero]{opacity:1!important;transform:none!important}
+ .about-page .artist-detail-mask,.about-page .artist-image-mask{clip-path:none!important}
+ .about-page .artist-hero-photo{transform:none!important;scale:1!important}
+ .about-page .artist-detail-transition{clip-path:inset(0 100% 0 0)!important}
+ .about-page .artist-curtain{transform:scaleX(0)!important}
+ .about-page .about-page-main .artist-title-line>*{transform:none!important;opacity:1!important}
+ .about-page .artist-service-image{clip-path:none!important}
+ .about-page .artist-detail{transform:none!important;scale:1!important}
+ .about-page .artist-services .photo{transform:none!important;scale:1!important}
+ .about-page .artist-transform-overlay{clip-path:inset(0 0 0 0)!important}
+ .about-page .artist-transform-reveal{display:none!important}
+ .about-page .artist-transform-stack{display:grid!important}
+ .about-page [data-philosophy-word]{opacity:1!important;transform:none!important}
+}
+@media(prefers-reduced-motion:no-preference){
+ .about-page .artist-transform-stack{display:none}
+}
+@media(min-width:1024px) and (prefers-reduced-motion:no-preference){
+ .about-page .artist-transform-stack{display:none}
+ .about-page .artist-transform-reveal{display:block}
+}
+@media(max-width:1023px){
+ .about-page .artist-transform-reveal{display:none}
+ .about-page .artist-transform-stack{display:grid}
+}
+`;
+
+/* ------------------------------------------------------------------ */
+/*  Motion controller                                                  */
+/* ------------------------------------------------------------------ */
+function useAboutMotion(
+  rootRef: RefObject<HTMLDivElement | null>,
+  headerRef: RefObject<HTMLElement | null>,
+) {
+  useGSAP(
+    () => {
+      const root = rootRef.current;
+      if (!root) return;
+      const main = root.querySelector<HTMLElement>(".about-page-main");
+      if (!main) return;
+      const header = headerRef.current ?? root.querySelector<HTMLElement>("header");
+
+      const titleEase = CustomEase.create("lashAboutTitle", ".16,1,.3,1");
+      const maskEase = CustomEase.create("lashAboutMask", ".76,0,.24,1");
+      const photoEase = CustomEase.create("lashAboutPhoto", ".2,.75,.2,1");
+      const detailEase = CustomEase.create("lashAboutDetail", ".72,0,.15,1");
+      const cssEase = CustomEase.create("lashAboutCssEase", ".25,.1,.25,1");
+
+      const find = (selector: string) => main.querySelector<HTMLElement>(selector);
+      const getHeaderHeight = () => header?.getBoundingClientRect().height || 120;
+      const headerPosition = () => {
+        for (let el = header; el && el !== root; el = el.parentElement) {
+          const position = getComputedStyle(el).position;
+          if (position === "fixed" || position === "sticky") return position;
+        }
+        return header ? "static" : "fixed";
+      };
+      let lastMetrics = "";
+      let disposed = false;
+      let refreshFrame = 0;
+
+      function refresh() {
+        if (disposed || refreshFrame) return;
+        refreshFrame = requestAnimationFrame(() => {
+          refreshFrame = 0;
+          if (!disposed) ScrollTrigger.refresh();
+        });
+      }
+      function measureHeader() {
+        const height = Math.ceil(getHeaderHeight());
+        const position = headerPosition();
+        const offset = position === "static" ? 0 : height;
+        const space = position === "fixed" ? height : 0;
+        const metrics = offset + ":" + space;
+        if (metrics !== lastMetrics) {
+          lastMetrics = metrics;
+          rootRef.current?.style.setProperty("--artist-header-height", offset + "px");
+          rootRef.current?.style.setProperty("--artist-header-space", space + "px");
+          refresh();
+        }
+      }
+      measureHeader();
+      const resizeObserver =
+        typeof ResizeObserver !== "undefined" ? new ResizeObserver(measureHeader) : undefined;
+      if (header) resizeObserver?.observe(header);
+      window.addEventListener("resize", measureHeader, { passive: true });
+      document.fonts?.ready.then(() => {
+        if (!disposed) refresh();
+      });
+
+      let heroPlayed = false;
+      const motion = gsap.matchMedia();
+
+      /* ---------- DESKTOP: hero + scroll reveals ---------- */
+      motion.add("(min-width: 851px) and (prefers-reduced-motion: no-preference)", () => {
+        const cleanup = new AbortController();
+        const { signal } = cleanup;
+        const atTop = !heroPlayed && window.scrollY < 80 && !window.location.hash;
+        const intro = gsap.timeline({ paused: true, defaults: { immediateRender: false } });
+
+        const fade = (selector: string, duration: number, at: number) => {
+          const el = find(selector);
+          if (el)
+            intro.fromTo(
+              el,
+              { opacity: 0, y: 18 },
+              { opacity: 1, y: 0, duration, ease: cssEase },
+              at
+            );
+        };
+
+        if (atTop) {
+          heroPlayed = true;
+          fade('[data-about-hero="intro"]', 0.4, 0);
+          const heroTitle = find(".artist-hero .artist-title-line > span");
+          const heroItalic = find(".artist-hero .artist-title-line > em");
+          if (heroTitle)
+            intro.fromTo(
+              heroTitle,
+              { yPercent: 108, opacity: 0 },
+              { yPercent: 0, opacity: 1, duration: 0.65, ease: titleEase },
+              0.02
+            );
+          if (heroItalic)
+            intro.fromTo(
+              heroItalic,
+              { yPercent: 108, opacity: 0 },
+              { yPercent: 0, opacity: 1, duration: 0.7, ease: titleEase },
+              0.12
+            );
+          fade('[data-about-hero="lede"]', 0.4, 0.18);
+          fade('[data-about-hero="location"]', 0.4, 0.24);
+
+          const heroCurtain = find(".artist-image-mask .artist-curtain");
+          const heroPhoto = find(".artist-hero-photo");
+          if (heroCurtain)
+            intro.fromTo(
+              heroCurtain,
+              { scaleX: 0.3 },
+              { scaleX: 0, duration: 0.6, ease: maskEase },
+              0
+            );
+          if (heroPhoto)
+            intro.fromTo(
+              heroPhoto,
+              { "--hero-zoom": 1.04 },
+              { "--hero-zoom": 1, duration: 0.85, ease: photoEase },
+              0
+            );
+          fade(".artist-hero-figure figcaption", 0.35, 0.15);
+          intro.play(0);
+        }
+        find(".artist-hero")?.addEventListener(
+          "focusin",
+          () => {
+            if (intro.duration()) intro.progress(1).pause();
+          },
+          { signal }
+        );
+
+        const revealed = main.querySelectorAll<HTMLElement>("[data-about-reveal]");
+        revealed.forEach((item) => {
+          const tl = gsap.timeline({ paused: true, defaults: { immediateRender: false } });
+          const service = item.matches(".artist-services > a");
+          const serviceIndex = service
+            ? Array.from(item.parentElement?.children ?? []).indexOf(item)
+            : 0;
+          const delay = service ? Math.max(0, serviceIndex) * 0.08 : 0;
+
+          tl.fromTo(item, { y: 10 }, { y: 0, duration: 0.45, ease: titleEase }, delay);
+
+          const title = item.querySelector<HTMLElement>(".artist-title-line > span");
+          const italic = item.querySelector<HTMLElement>(".artist-title-line > em");
+          if (title)
+            tl.fromTo(
+              title,
+              { yPercent: 24, opacity: 0.75 },
+              { yPercent: 0, opacity: 1, duration: 0.52, ease: titleEase },
+              0
+            );
+          if (italic)
+            tl.fromTo(
+              italic,
+              { yPercent: 24, opacity: 0.75 },
+              { yPercent: 0, opacity: 1, duration: 0.55, ease: titleEase },
+              0.05
+            );
+
+          const storyMask = item.querySelector<HTMLElement>(".artist-detail-mask");
+          const storyCurtain = storyMask?.querySelector<HTMLElement>(".artist-curtain");
+          if (storyMask)
+            tl.fromTo(
+              storyMask,
+              { clipPath: "inset(0% 18% 0% 0%)" },
+              { clipPath: "inset(0% 0% 0% 0%)", duration: 0.65, ease: detailEase },
+              0
+            );
+          if (storyCurtain)
+            tl.fromTo(storyCurtain, { scaleX: 0.25 }, { scaleX: 0, duration: 0.55, ease: maskEase }, 0);
+
+          const serviceImage = item.querySelector<HTMLElement>(".artist-service-image");
+          if (serviceImage)
+            tl.fromTo(
+              serviceImage,
+              { clipPath: "inset(12% 0% 0% 0%)" },
+              { clipPath: "inset(0% 0% 0% 0%)", duration: 0.55, ease: maskEase },
+              delay
+            );
+
+          ScrollTrigger.create({
+            trigger: item,
+            start: "top 97%",
+            once: true,
+            onEnter: () => {
+              if (tl.progress() === 1) return;
+              const rect = item.getBoundingClientRect();
+              if (rect.top < window.innerHeight * 0.55 || rect.bottom <= 0)
+                tl.progress(1).pause();
+              else tl.play(0);
+            },
+          });
+          item.addEventListener(
+            "focusin",
+            () => {
+              tl.progress(1).pause();
+            },
+            { signal }
+          );
+        });
+
+        // Horizontal divider draw
+        main
+          .querySelectorAll<HTMLElement>("[data-about-divider]")
+          .forEach((divider) => {
+            gsap.fromTo(divider, { scaleX: 0 }, {
+              scaleX: 1,
+              ease: "none",
+              scrollTrigger: {
+                trigger: divider,
+                start: "top 92%",
+                once: true,
+              },
+            });
+          });
+
+        // Story detail overlay scrub (existing pattern)
+        const detailMask = find(".artist-detail-mask");
+        const detailOverlay = find(".artist-detail-transition");
+        if (detailMask && detailOverlay) {
+          gsap.fromTo(detailOverlay,
+            { clipPath: "inset(0% 100% 0% 0%)" },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              ease: "none",
+              scrollTrigger: {
+                trigger: detailMask,
+                start: "40% 83%",
+                end: "40% 38%",
+                scrub: true,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        }
+
+        // ---------- Transformation section scrub ----------
+        const transformSection = find(".artist-transform");
+        const transformOverlay = find(".artist-transform-overlay");
+        if (transformSection && transformOverlay) {
+          gsap.fromTo(transformOverlay,
+            { clipPath: "inset(0% 100% 0% 0%)" },
+            {
+              clipPath: "inset(0% 0% 0% 0%)",
+              ease: "none",
+              scrollTrigger: {
+                trigger: transformSection,
+                start: "top 75%",
+                end: "bottom 25%",
+                scrub: 0.6,
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+          const base = find(".artist-transform-base");
+          if (base) {
+            gsap.fromTo(base,
+              { "--transform-shift": "-14px" },
+              {
+                "--transform-shift": "14px",
+                ease: "none",
+                scrollTrigger: {
+                  trigger: transformSection,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
+          }
+        }
+
+        // ---------- Philosophy: word-level reveal ----------
+        const philosophySection = find(".artist-philosophy");
+        const words = main.querySelectorAll<HTMLElement>("[data-philosophy-word]");
+        if (philosophySection && words.length) {
+          const wordTl = gsap.timeline({
+            paused: true,
+            defaults: { immediateRender: false },
+          });
+          wordTl.fromTo(
+            words,
+            { yPercent: 100, opacity: 0 },
+            {
+              yPercent: 0,
+              opacity: 1,
+              duration: 0.55,
+              stagger: 0.035,
+              ease: titleEase,
+            }
+          );
+          ScrollTrigger.create({
+            trigger: philosophySection,
+            start: "top 75%",
+            once: true,
+            onEnter: () => wordTl.play(0),
+          });
+        }
+
+        refresh();
+        return () => cleanup.abort();
+      });
+
+      /* ---------- DESKTOP: parallax ---------- */
+      motion.add(
+        "(min-width: 901px) and (pointer: fine) and (prefers-reduced-motion: no-preference)",
+        () => {
+          const hero = find(".artist-hero");
+          const heroPhoto = find(".artist-hero-photo");
+          const detailMask = find(".artist-detail-mask");
+          if (hero && heroPhoto)
+            gsap.fromTo(heroPhoto,
+              { "--portrait-shift": "-12px" },
+              {
+                "--portrait-shift": "12px",
+                ease: "none",
+                scrollTrigger: {
+                  trigger: hero,
+                  start: () => "top " + (getHeaderHeight() + 12 / 0.045) + "px",
+                  end: () => "top " + (getHeaderHeight() - 12 / 0.045) + "px",
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
+          if (detailMask)
+            gsap.fromTo(detailMask,
+              { "--detail-drift": "-10px" },
+              {
+                "--detail-drift": "10px",
+                ease: "none",
+                scrollTrigger: {
+                  trigger: detailMask,
+                  start: "center center+=400",
+                  end: "center center-=400",
+                  scrub: true,
+                  invalidateOnRefresh: true,
+                },
+              }
+            );
+        }
+      );
+
+      return () => {
+        disposed = true;
+        if (refreshFrame) cancelAnimationFrame(refreshFrame);
+        resizeObserver?.disconnect();
+        window.removeEventListener("resize", measureHeader);
+        motion.revert();
+        root.style.removeProperty("--artist-header-height");
+        root.style.removeProperty("--artist-header-space");
+      };
+    },
+    { scope: rootRef }
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Internal components                                                */
+/* ------------------------------------------------------------------ */
+function WordReveal({ text }: { text: string }) {
+  const words = text.split(" ");
+  return (
+    <>
+      {words.map((word, i) => (
+        <span
+          key={`${word}-${i}`}
+          className="inline-block overflow-hidden [padding:.02em_0_.08em] [vertical-align:top]"
+        >
+          <span data-philosophy-word className="inline-block">
+            {word}
+          </span>
+          {i < words.length - 1 ? "\u00A0" : ""}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Component                                                          */
+/* ------------------------------------------------------------------ */
 export default function About() {
   const rootRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  const panelRefs = useRef<(HTMLDivElement | null)[]>([]);
   const [step, setStep] = useState(1);
   const [minDate, setMinDate] = useState("");
   const [summary, setSummary] = useState<[string, string][]>([]);
+  const [formMessage, setFormMessage] = useState("");
 
+  /* ---------- enquiry handlers (unchanged) ---------- */
+  function today() {
+    const date = new Date();
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0"),
+    ].join("-");
+  }
   function resetForm() {
     formRef.current?.reset();
-    const date = new Date();
-    setMinDate([date.getFullYear(), String(date.getMonth()+1).padStart(2,"0"), String(date.getDate()).padStart(2,"0")].join("-"));
+    setMinDate(today());
     setStep(1);
     setSummary([]);
+    setFormMessage("");
   }
-
   function openEnquiry() {
+    const dialog = dialogRef.current;
+    if (!dialog || dialog.open) return;
     resetForm();
-    dialogRef.current?.showModal();
+    dialog.showModal();
+    (
+      formRef.current?.elements.namedItem("service") as HTMLSelectElement | null
+    )?.focus();
   }
-
   function advance() {
-    const fields = formRef.current?.querySelectorAll<HTMLInputElement | HTMLSelectElement>('fieldset[data-step="1"] input, fieldset[data-step="1"] select');
-    if (fields && Array.from(fields).every(field => field.reportValidity())) setStep(2);
+    const date = formRef.current?.elements.namedItem("date") as HTMLInputElement | null;
+    const currentDate = today();
+    if (date?.value && date.value < currentDate) {
+      setMinDate(currentDate);
+      setFormMessage("The event date must be today or later. Choose a new date.");
+      date.focus();
+      return;
+    }
+    const fields = formRef.current?.querySelectorAll<
+      HTMLInputElement | HTMLSelectElement
+    >(
+      'fieldset[data-step="1"] input, fieldset[data-step="1"] select'
+    );
+    if (fields && Array.from(fields).every((field) => field.reportValidity())) {
+      setFormMessage("");
+      setStep(2);
+    }
   }
-
   function submitEnquiry(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (step === 1) { advance(); return; }
+    if (step === 1) {
+      advance();
+      return;
+    }
     if (step !== 2 || !formRef.current?.reportValidity()) return;
     const fields = formRef.current.elements;
-    const get = (name: string) => (fields.namedItem(name) as HTMLInputElement | HTMLSelectElement | null)?.value ?? "";
-    setSummary([["Service", get("service")], ["Event date",get("date")], ["Location",get("venue")], ["Party size",get("party")]]);
+    const get = (name: string) =>
+      (
+        fields.namedItem(name) as HTMLInputElement | HTMLSelectElement | null
+      )?.value ?? "";
+    const currentDate = today();
+    if (!get("date") || get("date") < currentDate) {
+      setMinDate(currentDate);
+      setFormMessage("The event date must be today or later. Choose a new date.");
+      setStep(1);
+      return;
+    }
+    const party = fields.namedItem("party") as HTMLSelectElement | null;
+    setSummary([
+      ["Service", get("service")],
+      [
+        "Event date",
+        new Intl.DateTimeFormat("en-US", {
+          dateStyle: "medium",
+          timeZone: "UTC",
+        }).format(new Date(get("date") + "T00:00:00Z")),
+      ],
+      ["Location", get("venue").trim()],
+      ["Party size", party?.selectedOptions[0]?.text ?? get("party")],
+    ]);
     setStep(3);
   }
-
+  function handleStoryJump(event: MouseEvent<HTMLAnchorElement>) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const story = rootRef.current?.querySelector<HTMLElement>("#artist-story");
+    if (!story) return;
+    event.preventDefault();
+    if (window.location.hash !== "#artist-story") {
+      window.history.pushState(null, "", "#artist-story");
+    }
+    story.focus({ preventScroll: true });
+    story.scrollIntoView({
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "auto"
+        : "smooth",
+      block: "start",
+    });
+  }
   function handleBackdrop(event: MouseEvent<HTMLDialogElement>) {
     if (event.target !== event.currentTarget) return;
     const rect = event.currentTarget.getBoundingClientRect();
-    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) event.currentTarget.close();
+    if (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    )
+      event.currentTarget.close();
   }
 
-
-
   useEffect(() => {
-    if (step === 2) (formRef.current?.elements.namedItem("name") as HTMLInputElement | null)?.focus();
-    if (step === 3) rootRef.current?.querySelector<HTMLButtonElement>("#new-enquiry")?.focus();
-  }, [step]);
+    if (!dialogRef.current?.open) return;
+    dialogRef.current.scrollTop = 0;
+    if (step === 1)
+      (
+        formRef.current?.elements.namedItem(
+          formMessage ? "date" : "service"
+        ) as HTMLElement | null
+      )?.focus();
+    if (step === 2)
+      (formRef.current?.elements.namedItem("name") as HTMLInputElement | null)?.focus();
+    if (step === 3)
+      rootRef.current
+        ?.querySelector<HTMLElement>("#confirmation-title")
+        ?.focus();
+  }, [step, formMessage]);
 
-  // Exact V24 scroll math, reveal thresholds, and media-query behavior.
+  useAboutMotion(rootRef, headerRef);
+
+  /* ---------- interactive panel expansion ---------- */
   useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const hero = root.querySelector<HTMLElement>(".artist-hero");
-    const heroPhoto = root.querySelector<HTMLElement>(".artist-hero-photo");
-    const storyMask = root.querySelector<HTMLElement>(".artist-detail-mask");
-    const header = headerRef.current;
-    if (!hero || !heroPhoto || !storyMask || !header) return;
-    const items = Array.from(root.querySelectorAll<HTMLElement>("[data-about-reveal]"));
-    const pref = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const fine = window.matchMedia("(min-width:901px) and (pointer:fine)");
-    const controller = new AbortController();
-    const { signal } = controller;
-    let observer: IntersectionObserver | undefined;
-    let frame = 0;
-    const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n));
+    const panels = panelRefs.current.filter(Boolean) as HTMLDivElement[];
+    if (!panels.length) return;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    if (reduced) return;
 
-    function update() {
-      frame = 0;
-      if (!root || !hero || !heroPhoto || !storyMask || !header) return;
-      if (pref.matches || !root.classList.contains("about-motion")) {
-        heroPhoto.style.removeProperty("--portrait-shift");
-        storyMask.style.removeProperty("--detail-reveal");
-        storyMask.style.removeProperty("--detail-drift");
-        return;
-      }
-      const h = hero.getBoundingClientRect();
-      const r = storyMask.getBoundingClientRect();
-      if (fine.matches) {
-        heroPhoto.style.setProperty("--portrait-shift", clamp((h.top-header.offsetHeight)*-.045,-12,12).toFixed(2)+"px");
-        storyMask.style.setProperty("--detail-drift", clamp((window.innerHeight/2-r.top-r.height/2)*.025,-10,10).toFixed(2)+"px");
-      } else {
-        heroPhoto.style.removeProperty("--portrait-shift");
-        storyMask.style.removeProperty("--detail-drift");
-      }
-      const t = clamp((window.innerHeight*.83-(r.top+r.height*.40))/(window.innerHeight*.45),0,1);
-      storyMask.style.setProperty("--detail-reveal",(t*100).toFixed(2)+"%");
+    function activate(index: number) {
+      if (!desktop.matches) return;
+      gsap.to(panels, {
+        flexGrow: (i: number) => (i === index ? 2.4 : 0.8),
+        duration: 0.55,
+        ease: "power2.out",
+        overwrite: "auto",
+      });
     }
-    function schedule() { if (!frame) frame = window.requestAnimationFrame(update); }
-    function size() {
-      if (root && header) root.style.setProperty("--artist-header-height", Math.ceil(header.getBoundingClientRect().height)+"px");
-      schedule();
+    function reset() {
+      if (!desktop.matches) return;
+      gsap.to(panels, {
+        flexGrow: 1,
+        duration: 0.45,
+        ease: "power2.out",
+        overwrite: "auto",
+      });
     }
-    function configure() {
-      observer?.disconnect();
-      root?.classList.remove("about-motion");
-      if (pref.matches || !("IntersectionObserver" in window)) {
-        items.forEach(el => el.classList.add("about-visible"));
-        schedule();
-        return;
-      }
-      observer = new IntersectionObserver(entries => {
-        for (const entry of entries) if (entry.isIntersecting) {
-          entry.target.classList.add("about-visible");
-          observer?.unobserve(entry.target);
-        }
-      }, {threshold:.08});
-      items.forEach(el => { if (!el.classList.contains("about-visible")) observer?.observe(el); });
-      root?.classList.add("about-motion");
-      schedule();
-    }
-    items.forEach(el => el.addEventListener("focusin", () => el.classList.add("about-visible"), { signal }));
-    root.querySelector(".artist-jump")?.addEventListener("click", () => root.querySelector("#artist-story-title")?.classList.add("about-visible"), { signal });
-    pref.addEventListener("change", configure, { signal });
-    fine.addEventListener("change", schedule, { signal });
-    window.addEventListener("scroll", schedule, { passive:true, signal });
-    window.addEventListener("resize", size, { passive:true, signal });
-    const resizeObserver = "ResizeObserver" in window ? new ResizeObserver(size) : undefined;
-    resizeObserver?.observe(header);
-    size();
-    configure();
+
+    const cleanups: (() => void)[] = [];
+    panels.forEach((panel, i) => {
+      const onEnter = () => activate(i);
+      const onLeave = () => reset();
+      const onFocus = () => activate(i);
+      const onBlur = () => reset();
+      panel.addEventListener("pointerenter", onEnter);
+      panel.addEventListener("pointerleave", onLeave);
+      panel.addEventListener("focusin", onFocus);
+      panel.addEventListener("focusout", onBlur);
+      cleanups.push(() => {
+        panel.removeEventListener("pointerenter", onEnter);
+        panel.removeEventListener("pointerleave", onLeave);
+        panel.removeEventListener("focusin", onFocus);
+        panel.removeEventListener("focusout", onBlur);
+      });
+    });
     return () => {
-      controller.abort();
-      observer?.disconnect();
-      resizeObserver?.disconnect();
-      if (frame) window.cancelAnimationFrame(frame);
-      root.classList.remove("about-motion");
-      root.style.removeProperty("--artist-header-height");
-      items.forEach(el => el.classList.remove("about-visible"));
-      heroPhoto.style.removeProperty("--portrait-shift");
-      storyMask.style.removeProperty("--detail-reveal");
-      storyMask.style.removeProperty("--detail-drift");
+      cleanups.forEach((fn) => fn());
+      gsap.killTweensOf(panels);
+      gsap.set(panels, { clearProps: "flexGrow" });
     };
   }, []);
 
+  /* ---------- JSX ---------- */
   return (
-    <div ref={rootRef} className="about-page min-h-screen">
-      <style>{originalStyles}</style>
-<a className="skip" href="#main">{"Skip to content"}</a>
-<Header ref={headerRef} onEnquire={openEnquiry} />
-<main id="main" className="about-page-main"><section className="artist-hero bg-[var(--deep)] text-[#f7f3eb]" aria-labelledby="artist-title"><div className="artist-hero-inner grid mx-auto w-full"><div className="artist-hero-copy"><p className="artist-kicker" data-about-hero="intro">{"About Lash Makeup Studios"}</p><h1 id="artist-title"><span className="artist-title-line"><span>{"Meet"}</span></span>{" "}<span className="artist-title-line"><em>{"Sammie."}</em></span></h1><p className="artist-hero-lede" data-about-hero="lede">{"Professional makeup artistry for bridal, editorial, commercial, film and television."}</p><p className="artist-location" data-about-hero="location">{"Based in Dallas–Fort Worth, Texas."}</p><a className="artist-jump" href="#artist-story" data-about-hero="jump">{"Discover the artist "}<span aria-hidden="true">{"↓"}</span></a></div><figure className="artist-hero-figure m-0 min-w-0 w-full" data-about-hero="figure"><div className="artist-image-mask isolate overflow-hidden relative"><div className="artist-hero-photo photo tile-4 absolute bg-center bg-cover" role="img" aria-label="Illustrative behind-the-scenes makeup artistry"></div></div><figcaption>{"Illustrative concept photography — not a portrait of Sammie."}</figcaption></figure></div></section><section id="artist-story" className="artist-story bg-[#f7f3eb] text-[#242b2e]" aria-labelledby="artist-story-title"><div className="artist-story-inner grid mx-auto w-full"><div><h2 id="artist-story-title" data-about-reveal=""><span className="artist-title-line"><span>{"Artistry for"}</span></span><span className="artist-title-line"><em>{"every occasion."}</em></span></h2><p data-about-reveal="">{"Sammie Peterson is a professional makeup artist working across bridal, editorial, commercial and television, with over 15 years of experience reported in public vendor profiles."}</p><p data-about-reveal="">{"From wedding mornings to creative productions, explore a makeup style shaped around the occasion and your own features."}</p><a data-about-reveal="" className="artist-source text-link" href="https://www.theknot.com/marketplace/lash-makeup-fort-worth-tx-2076178" target="_blank" rel="noopener noreferrer">{"View the artist’s public profile"}</a></div><figure className="artist-story-figure m-0 min-w-0 w-full" data-about-reveal=""><div className="artist-detail-mask isolate overflow-hidden relative" role="img" aria-label="Illustrative makeup pigments and an editorial beauty portrait"><div className="artist-detail photo tile-5" aria-hidden="true"></div><div className="artist-detail-transition photo tile-3 absolute bg-center bg-cover inset-0 pointer-events-none" aria-hidden="true"></div></div><figcaption>{"Illustrative makeup textures & editorial beauty"}</figcaption></figure></div><div className="artist-specialties"><div className="artist-specialties-heading flex justify-between" data-about-reveal=""><h3>{"Explore the artistry."}</h3><Link href="/service">{"All services "}<span aria-hidden="true">{"→"}</span></Link></div><div className="artist-services" aria-label="Explore services"><Link href="/service#bridal" data-about-reveal=""><div className="artist-service-image bg-[#d4c4b3] overflow-hidden relative"><div className="photo tile-0" aria-hidden="true"></div></div><div className="artist-service-caption flex items-center justify-between"><span>{"Bridal makeup"}</span><span className="artist-service-arrow" aria-hidden="true">{"→"}</span></div></Link><Link href="/service#editorial" data-about-reveal=""><div className="artist-service-image bg-[#d4c4b3] overflow-hidden relative"><div className="photo tile-2" aria-hidden="true"></div></div><div className="artist-service-caption flex items-center justify-between"><span>{"Editorial & commercial"}</span><span className="artist-service-arrow" aria-hidden="true">{"→"}</span></div></Link><Link href="/service#film" data-about-reveal=""><div className="artist-service-image bg-[#d4c4b3] overflow-hidden relative"><div className="photo tile-4" aria-hidden="true"></div></div><div className="artist-service-caption flex items-center justify-between"><span>{"Film & television"}</span><span className="artist-service-arrow" aria-hidden="true">{"→"}</span></div></Link></div><p className="artist-gallery-note">{"Illustrative concept photography."}</p></div></section><section className="artist-contact bg-[#e7ddcf] flex justify-between text-[#242b2e]" aria-labelledby="artist-contact-title"><div data-about-reveal=""><h2 id="artist-contact-title"><span className="artist-title-line"><span>{"Let’s plan"}</span></span><span className="artist-title-line"><em>{"your look."}</em></span></h2><p>{"Share your occasion, date and makeup requirements."}</p></div><div className="artist-contact-action flex flex-col max-w-full min-w-0" data-about-reveal=""><button onClick={openEnquiry} type="button" className="studio-cta" data-enquire="">{"Request availability"}</button><span>{"Demo enquiry · No booking is made"}</span><Link href="/#portfolio">{"Explore the lookbook"}</Link></div></section></main>
-<Footer />
-<dialog ref={dialogRef} onClose={resetForm} onClick={handleBackdrop} id="enquiry" className="enquiry" aria-labelledby="enquiry-title"><div className="enquiry-inner"><button onClick={() => dialogRef.current?.close()} type="button" className="close" data-close="enquiry" aria-label="Close enquiry">{"×"}</button><div className="eyebrow">{"DEMONSTRATION ENQUIRY"}</div><h2 id="enquiry-title">{"Tell us about "}<em>{"your occasion."}</em></h2><p className="demo-note">{"Preview only. Nothing is sent or booked. Please use sample information."}</p><div className="step-track"><span style={{ width: step === 1 ? "50%" : "100%" }} id="step-progress"></span></div><form ref={formRef} onSubmit={submitEnquiry} hidden={step === 3} id="enquiry-form"><fieldset hidden={step !== 1} disabled={step !== 1} data-step="1"><legend>{"Event details"}</legend><label>{"Service "}<select name="service" required={true}><option value="">{"Select a service"}</option><option>{"Bridal makeup"}</option><option>{"Editorial / commercial"}</option><option>{"Film / television"}</option><option>{"Special event"}</option></select></label><label>{"Event date "}<input min={minDate} name="date" type="date" required={true} /></label><label>{"Event location "}<input name="venue" placeholder="City or venue" required={true} maxLength={120} /></label><label>{"Party size "}<select name="party" required={true}><option value="1">{"Just me"}</option><option>{"2–3 people"}</option><option>{"4–6 people"}</option><option>{"7+ people"}</option></select></label><button onClick={advance} type="button" id="continue" className="btn primary full">{"Continue"}</button></fieldset><fieldset hidden={step !== 2} disabled={step !== 2} data-step="2"><legend>{"Contact & vision"}</legend><label>{"Name "}<input name="name" placeholder="Demo name" required={true} maxLength={80} /></label><label>{"Email "}<input name="email" type="email" placeholder="demo@example.com" required={true} maxLength={120} /></label><label>{"Tell us about your vision "}<textarea name="notes" placeholder="Style, timeline, inspiration…" rows={3} maxLength={500}></textarea></label><label className="check"><input name="demoConsent" type="checkbox" required={true} />{" I understand this is a local demonstration, not a real enquiry."}</label><div className="form-actions"><button onClick={() => setStep(1)} type="button" id="back" className="btn secondary">{"Back"}</button><button type="submit" className="btn primary">{"Preview enquiry"}</button></div></fieldset></form><div hidden={step !== 3} id="confirmation"><div className="success-mark">{"✓"}</div><h3>{"Your demo request is ready."}</h3><p>{"See how the studio could receive structured event details. Nothing has been transmitted."}</p><dl id="summary">{summary.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl><button onClick={resetForm} type="button" className="btn primary full" id="new-enquiry">{"Start another demo"}</button></div></div></dialog>
+    <div
+      ref={rootRef}
+      className="about-page min-h-screen overflow-x-clip bg-[#faf7f0] [font-family:var(--sans)] text-base leading-[1.65] tracking-[-.012em] text-[#18232c] [--artist-header-height:120px]"
+    >
+      <style>{residualStyles}</style>
+
+      <a
+        className="skip fixed -top-[100px] left-[15px] z-[100] bg-[#faf7f0] p-3 focus:top-[15px]"
+        href="#main"
+      >
+        Skip to content
+      </a>
+
+      <Header ref={headerRef} onEnquire={openEnquiry} />
+
+      <main id="main" tabIndex={-1} className="about-page-main block">
+        {/* ============ SECTION 02 — HERO ============ */}
+        <section
+          className="artist-hero inner-hero"
+          aria-labelledby="artist-title"
+        >
+          <div className="artist-hero-inner inner-hero-grid w-full">
+            <div className="artist-hero-copy min-w-0">
+              <p
+                data-about-hero="intro"
+                className="artist-kicker hidden m-0 mb-[clamp(22px,2.5vw,38px)] text-[13px] font-semibold uppercase leading-[1.5] tracking-[.1em] text-[#e0c795]"
+              >
+                About Lash Makeup Studios
+              </p>
+
+              <h1
+                id="artist-title"
+                className="m-0 text-[clamp(72px,9.4vw,142px)] font-normal leading-[.98] tracking-[-.057em] [font-family:var(--serif)]"
+              >
+                <span className="artist-title-line block overflow-hidden [padding:.025em_0_.075em]">
+                  <span className="block leading-[1.06]">Meet</span>
+                </span>{" "}
+                <span className="artist-title-line block overflow-hidden [padding:.025em_0_.075em]">
+                  <em className="block italic font-normal leading-[1.06] text-[#e0c795]">
+                    Sammie.
+                  </em>
+                </span>
+              </h1>
+
+              <p
+                data-about-hero="lede"
+                className="artist-hero-lede inner-hero-lede"
+              >
+                Professional makeup artistry for bridal, editorial, commercial,
+                film and television.
+              </p>
+
+              <p
+                data-about-hero="location"
+                className="artist-location m-0 mt-3 text-sm leading-[1.65] text-[#c7c7be]"
+              >
+                Based in Dallas–Fort Worth, Texas.
+              </p>
+
+              <div className="mt-[clamp(20px,2.6vw,32px)] flex flex-wrap items-center gap-x-5 gap-y-3">
+                <button
+                  type="button"
+                  onClick={openEnquiry}
+                  className="inline-flex min-h-[48px] items-center justify-center rounded-[2px] bg-[#dfc28b] px-5 py-3 text-sm font-bold text-[#13202a] transition-colors hover:bg-[#f1d6a5]"
+                >
+                  Preview an enquiry
+                </button>
+                <a
+                  data-about-hero="jump"
+                  className="artist-jump inline-flex min-h-[44px] items-center gap-3 border-b border-[#e0c795] py-2 text-sm text-[#e0c795]"
+                  href="#artist-story"
+                  onClick={handleStoryJump}
+                >
+                  Discover the artist <span aria-hidden="true">↓</span>
+                </a>
+              </div>
+            </div>
+
+            <figure className="artist-hero-figure m-0 w-full min-w-0">
+              <div className="artist-image-mask inner-hero-frame">
+                <div className="artist-hero-photo absolute -inset-[14px] [transform:translate3d(0,var(--portrait-shift,0px),0)_scale(1.025)]">
+                  <Image
+                    src={IMG.bts}
+                    alt="Illustrative behind-the-scenes makeup artistry"
+                    fill
+                    sizes="(max-width: 850px) 90vw, (max-width: 1600px) 43vw, 680px"
+                    loading="eager"
+                    fetchPriority="high"
+                    className="object-cover object-center"
+                  />
+                </div>
+                <div className="artist-curtain" aria-hidden="true" />
+              </div>
+              <figcaption className="mt-3 text-[11px] leading-[1.55] text-[#c8c2b9]">
+                Illustrative concept photography — not a portrait of Sammie.
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        {/* ============ SECTION 03 — STORY ============ */}
+        <section
+          id="artist-story"
+          tabIndex={-1}
+          className="artist-story scroll-mt-[calc(var(--artist-header-height,120px)_+_22px)] bg-[#f7f3eb] px-[clamp(22px,5.5vw,96px)] py-[clamp(72px,8vw,124px)] text-[#242b2e]"
+          aria-labelledby="artist-story-title"
+        >
+          <div className="artist-story-inner mx-auto grid w-full max-w-[1400px] grid-cols-[minmax(0,1.08fr)_minmax(0,.92fr)] items-center gap-[clamp(42px,5.5vw,88px)]">
+            <div className="min-w-0">
+              <h2
+                id="artist-story-title"
+                data-about-reveal=""
+                className="m-0 mb-[clamp(24px,3vw,40px)] text-[clamp(58px,6vw,94px)] font-normal leading-[1.06] tracking-[-.05em] [font-family:var(--serif)]"
+              >
+                <span className="artist-title-line block overflow-hidden [padding:.015em_0_.065em]">
+                  <span className="block leading-[1.06]">Artistry for</span>
+                </span>
+                <span className="artist-title-line block overflow-hidden [padding:.015em_0_.065em]">
+                  <em className="block italic font-normal leading-[1.06] text-[#77383b]">
+                    every occasion.
+                  </em>
+                </span>
+              </h2>
+
+              <p
+                data-about-reveal=""
+                className="m-0 mb-[18px] max-w-[510px] text-base leading-[1.8] text-[#555957]"
+              >
+                Sammie Peterson is a professional makeup artist working across
+                bridal, editorial, commercial and television, with over 15 years
+                of experience reported in public vendor profiles.
+              </p>
+
+              <p
+                data-about-reveal=""
+                className="m-0 mb-[18px] max-w-[510px] text-base leading-[1.8] text-[#555957]"
+              >
+                From wedding mornings to creative productions, explore a makeup
+                style shaped around the occasion and your own features.
+              </p>
+
+              <a
+                className="artist-source text-link relative mt-[10px] inline-flex min-h-[44px] items-center border-0 border-b border-solid border-b-[#8d5654] bg-transparent py-[7px] text-sm font-bold text-[#77383b] [font-family:var(--sans)]"
+                href={KNOT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                View the artist’s public profile
+              </a>
+            </div>
+
+            <figure data-about-reveal="" className="artist-story-figure m-0 w-full min-w-0">
+              <div className="artist-detail-mask relative isolate overflow-hidden bg-[#cfc0af]">
+                <div className="artist-detail relative aspect-[5/4] max-h-[530px] [transform:translate3d(0,var(--detail-drift,0px),0)_scale(1.05)]">
+                  <Image
+                    src={IMG.portrait}
+                    alt="Illustrative makeup pigments and editorial beauty textures"
+                    fill
+                    sizes="(max-width: 850px) 90vw, (max-width: 1600px) 41vw, 650px"
+                    loading="lazy"
+                    className="object-cover object-center"
+                  />
+                </div>
+                <div
+                  className="artist-detail-transition pointer-events-none absolute inset-0 [transform:translate3d(0,var(--detail-drift,0px),0)_scale(1.05)]"
+                  aria-hidden="true"
+                >
+                  <Image
+                    src={IMG.editorial}
+                    alt=""
+                    fill
+                    sizes="(max-width: 850px) 90vw, (max-width: 1600px) 41vw, 650px"
+                    loading="lazy"
+                    className="object-cover object-center"
+                  />
+                </div>
+                <div className="artist-curtain" aria-hidden="true" />
+              </div>
+              <figcaption className="mt-3 text-[11px] leading-[1.55] text-[#64615c]">
+                Illustrative makeup textures & editorial beauty
+              </figcaption>
+            </figure>
+          </div>
+        </section>
+
+        {/* ============ SECTION 04 — SIGNATURE TRANSFORMATION ============ */}
+        <section
+          className="artist-transform bg-[#101c2a] px-[clamp(22px,5.5vw,96px)] py-[clamp(72px,8vw,124px)] text-[#f7f3eb]"
+          aria-labelledby="artist-transform-title"
+        >
+          <div className="mx-auto grid w-full max-w-[1400px] grid-cols-1 items-start gap-[clamp(32px,5vw,64px)] lg:grid-cols-[1fr_1.1fr]">
+            {/* Sticky copy on desktop */}
+            <div className="lg:min-h-[140vh]">
+              <div className="lg:sticky lg:top-[calc(var(--artist-header-height,120px)_+_48px)]">
+                <p className="m-0 mb-5 text-xs font-bold uppercase tracking-[.12em] text-[#e0c795]">
+                  The process
+                </p>
+                <h2
+                  id="artist-transform-title"
+                  className="m-0 mb-6 text-[clamp(58px,6vw,94px)] font-normal leading-[1.06] tracking-[-.05em] [font-family:var(--serif)]"
+                >
+                  <span className="artist-title-line block overflow-hidden [padding:.015em_0_.065em]">
+                    <span className="block leading-[1.06]">From palette</span>
+                  </span>
+                  <span className="artist-title-line block overflow-hidden [padding:.015em_0_.065em]">
+                    <em className="block italic font-normal leading-[1.06] text-[#e0c795]">
+                      to portrait.
+                    </em>
+                  </span>
+                </h2>
+                <p className="m-0 max-w-[420px] text-base leading-[1.8] text-[#c7c7be]">
+                  A look is built from pigment, light and the features it sits
+                  on. As you scroll, the composition moves from palette
+                  textures toward a finished beauty portrait.
+                </p>
+              </div>
+            </div>
+
+            {/* Mobile / reduced-motion: stacked photographs */}
+            <div className="artist-transform-stack grid gap-4 lg:hidden" aria-hidden="true">
+              <figure className="relative aspect-[4/5] overflow-hidden bg-[#3e3632] m-0">
+                <Image
+                  src={IMG.texture}
+                  alt="Illustrative makeup pigments and textures"
+                  fill
+                  sizes="90vw"
+                  loading="lazy"
+                  className="object-cover object-center"
+                />
+              </figure>
+              <figure className="relative aspect-[4/5] overflow-hidden bg-[#3e3632] m-0">
+                <Image
+                  src={IMG.portrait}
+                  alt="Illustrative finished editorial beauty portrait"
+                  fill
+                  sizes="90vw"
+                  loading="lazy"
+                  className="object-cover object-center"
+                />
+              </figure>
+            </div>
+
+            {/* Desktop reveal — base image + clip-path overlay */}
+            <div className="artist-transform-reveal relative hidden lg:block lg:min-h-[140vh]">
+              <div className="lg:sticky lg:top-[calc(var(--artist-header-height,120px)_+_48px)]">
+                <div className="relative aspect-[4/5] max-h-[78vh] overflow-hidden bg-[#3e3632]">
+                  <div className="artist-transform-base absolute inset-0 [transform:translate3d(0,var(--transform-shift,0px),0)_scale(1.02)]">
+                    <Image
+                      src={IMG.texture}
+                      alt="Illustrative makeup pigments and textures"
+                      fill
+                      sizes="(max-width: 1600px) 50vw, 700px"
+                      loading="lazy"
+                      className="object-cover object-center"
+                    />
+                  </div>
+                  <div className="artist-transform-overlay absolute inset-0">
+                    <Image
+                      src={IMG.portrait}
+                      alt="Illustrative finished editorial beauty portrait"
+                      fill
+                      sizes="(max-width: 1600px) 50vw, 700px"
+                      loading="lazy"
+                      className="object-cover object-center"
+                    />
+                  </div>
+                  <div className="artist-curtain" aria-hidden="true" />
+                </div>
+                <figcaption className="mt-3 text-[11px] leading-[1.55] text-[#c8c2b9]">
+                  Illustrative concept photography.
+                </figcaption>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ SECTION 05 — PHILOSOPHY ============ */}
+        <section
+          className="artist-philosophy bg-[#f7f3eb] px-[clamp(22px,5.5vw,96px)] py-[clamp(72px,8vw,124px)] text-[#242b2e]"
+          aria-labelledby="artist-philosophy-title"
+        >
+          <div className="mx-auto w-full max-w-[1400px]">
+            <p className="m-0 mb-5 text-xs font-bold uppercase tracking-[.12em] text-[#713c3e]">
+              Philosophy
+            </p>
+            <h2
+              id="artist-philosophy-title"
+              className="m-0 mb-8 max-w-[1100px] text-[clamp(56px,7vw,120px)] font-normal leading-[1.05] tracking-[-.05em] [font-family:var(--serif)]"
+            >
+              <WordReveal text={PHILOSOPHY_HEADING} />
+            </h2>
+            <p className="m-0 max-w-[560px] text-[clamp(17px,1.8vw,22px)] leading-[1.6] text-[#555957]">
+              {PHILOSOPHY_BODY}
+            </p>
+          </div>
+        </section>
+
+        {/* ============ SECTION 06 — EXPLORE THE ARTISTRY (PANELS) ============ */}
+        <section
+          className="artist-panels bg-[#e7ddcf] text-[#242b2e]"
+          aria-labelledby="artist-panels-title"
+        >
+          <div className="mx-auto w-full max-w-[1400px] px-[clamp(22px,5.5vw,96px)] py-[clamp(72px,8vw,124px)]">
+            <div className="artist-specialties-heading mb-[22px] flex items-end justify-between gap-4">
+              <h2
+                id="artist-panels-title"
+                data-about-reveal=""
+                className="m-0 text-[clamp(34px,4vw,60px)] font-normal leading-none tracking-[-.045em] [font-family:var(--serif)]"
+              >
+                Explore the artistry.
+              </h2>
+              <Link
+                href="/service"
+                className="flex min-h-[44px] items-center gap-[10px] border-b border-[#77383b] py-2 text-sm whitespace-nowrap text-[#77383b]"
+              >
+                All services <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+
+            <div className="flex flex-col gap-4 lg:h-[70vh] lg:flex-row lg:gap-0">
+              {services.map((service, i) => (
+                <div
+                  key={service.href}
+                  ref={(el) => {
+                    panelRefs.current[i] = el;
+                  }}
+                  className="artist-panel relative isolate overflow-hidden bg-[#101c2a] lg:flex-1"
+                >
+                  <Link
+                    href={service.href}
+                    data-about-reveal=""
+                    className="group relative block h-full w-full"
+                    aria-label={`Explore ${service.title} services`}
+                  >
+                    <div className="relative h-[60vh] lg:h-full">
+                      <Image
+                        src={service.image}
+                        alt={`Illustrative ${service.title} makeup concept`}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 33vw"
+                        loading="lazy"
+                        className="object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.06] group-focus-visible:scale-[1.06]"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-[#101c2a] via-[#101c2a66] to-transparent" />
+                    </div>
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 p-6 lg:p-8">
+                      <h3 className="m-0 text-[clamp(24px,2.4vw,36px)] font-normal leading-[1.15] tracking-[-.03em] text-[#f7f3eb] [font-family:var(--serif)]">
+                        {service.title}
+                      </h3>
+                      <p className="m-0 mt-2 max-w-[320px] text-sm leading-[1.6] text-[#c7c7be]">
+                        {service.description}
+                      </p>
+                      <span
+                        aria-hidden="true"
+                        className="mt-4 inline-flex items-center gap-2 text-sm text-[#e0c795] transition-transform duration-300 group-hover:translate-x-1 group-focus-visible:translate-x-1"
+                      >
+                        Explore <span>→</span>
+                      </span>
+                    </div>
+                  </Link>
+                </div>
+              ))}
+            </div>
+
+            <p className="artist-gallery-note m-0 mt-4 text-xs text-[#655f56]">
+              Illustrative concept photography. Hover or focus a panel to expand
+              it on desktop.
+            </p>
+          </div>
+        </section>
+
+        {/* ============ SECTION 07 — BEHIND THE ARTISTRY ============ */}
+        <section
+          className="artist-behind bg-[#f7f3eb] px-[clamp(22px,5.5vw,96px)] py-[clamp(72px,8vw,124px)] text-[#242b2e]"
+          aria-labelledby="artist-behind-title"
+        >
+          <div className="mx-auto w-full max-w-[1400px]">
+            <h2
+              id="artist-behind-title"
+              data-about-reveal=""
+              className="m-0 mb-10 max-w-[1000px] text-[clamp(56px,6vw,94px)] font-normal leading-[1.06] tracking-[-.05em] [font-family:var(--serif)]"
+            >
+              <span className="artist-title-line block overflow-hidden [padding:.015em_0_.065em]">
+                <span className="block leading-[1.06]">Behind</span>
+              </span>
+              <span className="artist-title-line block overflow-hidden [padding:.015em_0_.065em]">
+                <em className="block italic font-normal leading-[1.06] text-[#77383b]">
+                  the artistry.
+                </em>
+              </span>
+            </h2>
+
+            <div className="grid grid-cols-12 items-end gap-4 lg:gap-6">
+              <figure
+                data-about-reveal=""
+                className="col-span-12 m-0 lg:col-span-4"
+              >
+                <div className="relative aspect-[3/4] overflow-hidden bg-[#cfc0af]">
+                  <Image
+                    src={BEHIND_ITEMS[0].src}
+                    alt={BEHIND_ITEMS[0].alt}
+                    fill
+                    sizes="(max-width: 1024px) 90vw, 33vw"
+                    loading="lazy"
+                    className="object-cover object-center"
+                  />
+                </div>
+                <figcaption className="mt-2 text-[11px] leading-[1.55] text-[#64615c]">
+                  {BEHIND_ITEMS[0].caption}
+                </figcaption>
+              </figure>
+
+              <figure
+                data-about-reveal=""
+                className="col-span-12 m-0 lg:col-span-5"
+              >
+                <div className="relative aspect-[4/5] overflow-hidden bg-[#cfc0af]">
+                  <Image
+                    src={BEHIND_ITEMS[1].src}
+                    alt={BEHIND_ITEMS[1].alt}
+                    fill
+                    sizes="(max-width: 1024px) 90vw, 42vw"
+                    loading="lazy"
+                    className="object-cover object-center"
+                  />
+                </div>
+                <figcaption className="mt-2 text-[11px] leading-[1.55] text-[#64615c]">
+                  {BEHIND_ITEMS[1].caption}
+                </figcaption>
+              </figure>
+
+              <figure
+                data-about-reveal=""
+                className="col-span-12 m-0 lg:col-span-3"
+              >
+                <div className="relative aspect-[3/4] overflow-hidden bg-[#cfc0af]">
+                  <Image
+                    src={BEHIND_ITEMS[2].src}
+                    alt={BEHIND_ITEMS[2].alt}
+                    fill
+                    sizes="(max-width: 1024px) 90vw, 25vw"
+                    loading="lazy"
+                    className="object-cover object-center"
+                  />
+                </div>
+                <figcaption className="mt-2 text-[11px] leading-[1.55] text-[#64615c]">
+                  {BEHIND_ITEMS[2].caption}
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ SECTION 08 — TRUST & CREDIBILITY ============ */}
+        <section
+          className="artist-trust bg-[#e7ddcf] px-[clamp(22px,5.5vw,96px)] py-[clamp(72px,8vw,124px)] text-[#242b2e]"
+          aria-labelledby="artist-trust-title"
+        >
+          <div className="mx-auto grid w-full max-w-[1400px] grid-cols-1 items-start gap-[clamp(32px,5vw,64px)] lg:grid-cols-[1fr_1fr]">
+            <div data-about-reveal="" className="min-w-0">
+              <p className="m-0 mb-5 text-xs font-bold uppercase tracking-[.12em] text-[#713c3e]">
+                Public record
+              </p>
+              <h2
+                id="artist-trust-title"
+                className="m-0 mb-6 text-[clamp(48px,5.5vw,84px)] font-normal leading-[1.06] tracking-[-.05em] [font-family:var(--serif)]"
+              >
+                <span className="artist-title-line block overflow-hidden [padding:.015em_0_.065em]">
+                  <span className="block leading-[1.06]">Confirmed</span>
+                </span>
+                <span className="artist-title-line block overflow-hidden [padding:.015em_0_.065em]">
+                  <em className="block italic font-normal leading-[1.06] text-[#77383b]">
+                    information.
+                  </em>
+                </span>
+              </h2>
+              <p className="m-0 max-w-[440px] text-base leading-[1.8] text-[#555957]">
+                The details below are drawn from public vendor profiles. Any
+                further figures, ratings or reviews should be confirmed with the
+                studio before they are published here.
+              </p>
+            </div>
+
+            <div className="w-full min-w-0">
+              <dl className="m-0 w-full">
+                {TRUST_FACTS.map(([label, value]) => (
+                  <div
+                    key={label}
+                    className="relative grid grid-cols-[140px_minmax(0,1fr)] gap-6 py-5 max-[850px]:grid-cols-1 max-[850px]:gap-1"
+                  >
+                    <span
+                      data-about-divider
+                      className="absolute left-0 right-0 top-0 h-px origin-left bg-[#cfc5b7]"
+                      aria-hidden="true"
+                    />
+                    <dt className="m-0 text-xs font-bold uppercase tracking-[.1em] text-[#713c3e]">
+                      {label}
+                    </dt>
+                    <dd className="m-0 text-base leading-[1.7] text-[#242b2e]">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+                <div className="relative grid grid-cols-[140px_minmax(0,1fr)] gap-6 py-5 max-[850px]:grid-cols-1 max-[850px]:gap-1">
+                  <span
+                    data-about-divider
+                    className="absolute left-0 right-0 top-0 h-px origin-left bg-[#cfc5b7]"
+                    aria-hidden="true"
+                  />
+                  <dt className="m-0 text-xs font-bold uppercase tracking-[.1em] text-[#713c3e]">
+                    Source
+                  </dt>
+                  <dd className="m-0 text-base leading-[1.7]">
+                    <a
+                      className="text-link inline-flex min-h-[44px] items-center border-b border-[#8d5654] text-sm font-bold text-[#77383b]"
+                      href={KNOT_URL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      View the artist’s public profile
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        {/* ============ SECTION 09 — PERSONAL CLOSING CTA ============ */}
+        <section
+          className="artist-contact bg-[#101c2a] px-[clamp(22px,5.5vw,96px)] py-[clamp(72px,7vw,112px)] text-[#f7f3eb]"
+          aria-labelledby="artist-contact-title"
+        >
+          <div className="artist-contact-inner mx-auto flex max-w-[1400px] items-center justify-between gap-[clamp(32px,5vw,84px)]">
+            <div data-about-reveal="" className="min-w-0">
+              <h2
+                id="artist-contact-title"
+                className="m-0 mb-[22px] text-[clamp(58px,6.6vw,96px)] font-normal leading-[1.05] tracking-[-.055em] [font-family:var(--serif)]"
+              >
+                <span className="artist-title-line block overflow-hidden [padding:.015em_0_.065em]">
+                  <span className="block leading-[1.06]">Let’s plan</span>
+                </span>
+                <span className="artist-title-line block overflow-hidden [padding:.015em_0_.065em]">
+                  <em className="block italic font-normal leading-[1.06] text-[#e0c795]">
+                    your look.
+                  </em>
+                </span>
+              </h2>
+              <p className="m-0 max-w-[480px] text-base leading-[1.7] text-[#c7c7be]">
+                Share your occasion, date and makeup requirements.
+              </p>
+            </div>
+
+            <div className="artist-contact-action flex max-w-full min-w-0 flex-none flex-col items-start gap-[14px]">
+              <button
+                onClick={openEnquiry}
+                type="button"
+                className="studio-cta relative isolate inline-flex min-h-[52px] items-center justify-center overflow-hidden rounded-[2px] border border-[#dfc28b] bg-[#dfc28b] px-[25px] py-[15px] text-sm font-bold leading-[1.25] text-[#13202a] transition-colors duration-300 [font-family:var(--sans)]"
+              >
+                Request availability
+              </button>
+              <span className="text-xs text-[#c7c7be]">
+                Demo enquiry · No booking is made
+              </span>
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                <Link
+                  href="/gallery"
+                  className="text-link inline-flex min-h-[44px] items-center border-b border-[#e0c795] text-sm text-[#e0c795]"
+                >
+                  Explore the gallery
+                </Link>
+                <Link
+                  href="/service"
+                  className="text-link inline-flex min-h-[44px] items-center border-b border-[#e0c795] text-sm text-[#e0c795]"
+                >
+                  View services
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <Footer />
+
+      {/* ============ ENQUIRY DIALOG (UNCHANGED) ============ */}
+      <dialog
+        ref={dialogRef}
+        onClose={resetForm}
+        onClick={handleBackdrop}
+        id="enquiry"
+        aria-labelledby="enquiry-title"
+        aria-describedby="enquiry-note"
+        className="enquiry m-auto w-[min(570px,94vw)] max-h-[92dvh] overflow-auto border-0 bg-[#faf7f0] p-0 text-[#18232c] shadow-[0_18px_80px_#0005]"
+        style={{ overscrollBehavior: "contain" }}
+      >
+        <div className="enquiry-inner relative px-[35px] pt-[35px] pb-[30px]">
+          <button
+            onClick={() => dialogRef.current?.close()}
+            type="button"
+            className="enquiry-close absolute right-[14px] top-[10px] z-[2] grid h-[44px] w-[44px] place-items-center rounded-full border border-[#c6bda7] bg-[#faf7f0] text-[27px] leading-none text-[#18232c]"
+            aria-label="Close enquiry"
+          >
+            ×
+          </button>
+
+          <div className="eyebrow text-xs font-bold uppercase leading-[1.4] tracking-[.12em] text-[#713c3e] [font-family:var(--sans)]">
+            ENQUIRY PREVIEW
+          </div>
+
+          <h2
+            id="enquiry-title"
+            className="m-0 my-3 text-[clamp(32px,6vw,46px)] font-normal leading-[.95] tracking-[-.035em] [font-family:var(--serif)]"
+          >
+            Tell us about{" "}
+            <em className="italic font-normal text-[#713c3e]">
+              your occasion.
+            </em>
+          </h2>
+
+          <p id="enquiry-note" className="demo-note m-0 text-[13px] text-[#64666a]">
+            Preview only. Nothing is sent or booked. Please use sample
+            information.
+          </p>
+
+          <p className="mt-4 text-xs font-semibold text-[#64666a]" aria-live="polite">
+            {step === 3 ? "Preview complete" : `Step ${step} of 2`}
+          </p>
+          <div
+            className="step-track mb-5 mt-2 h-1 bg-[#e2dccc]"
+            aria-hidden="true"
+          >
+            <span
+              className="block h-full bg-[#98734b] transition-[width] duration-200"
+              style={{ width: step === 1 ? "50%" : "100%" }}
+            />
+          </div>
+
+          {formMessage && (
+            <p
+              role="alert"
+              className="mb-4 border-l-2 border-[#9c4343] bg-[#f5e5df] p-3 text-sm text-[#77383b]"
+            >
+              {formMessage}
+            </p>
+          )}
+
+          <form
+            ref={formRef}
+            onSubmit={submitEnquiry}
+            id="enquiry-form"
+            className={step === 3 ? "hidden" : "block"}
+          >
+            <fieldset
+              disabled={step !== 1}
+              hidden={step !== 1}
+              data-step="1"
+              className={step !== 1 ? "hidden" : "m-0 grid gap-[13px] border-0 p-0"}
+            >
+              <legend className="mb-[14px] p-0 text-[21px] font-bold leading-[1.02] tracking-[-.035em] [font-family:var(--serif)]">
+                Event details
+              </legend>
+
+              <label className="grid gap-[5px] text-sm font-bold">
+                Service
+                <select
+                  name="service"
+                  required
+                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[#d5cbbd] bg-white px-3 py-[11px] text-base text-[#18232c]"
+                >
+                  <option value="">Select a service</option>
+                  <option>Bridal makeup</option>
+                  <option>Editorial / commercial</option>
+                  <option>Film / television</option>
+                  <option>Special event</option>
+                </select>
+              </label>
+
+              <label className="grid gap-[5px] text-sm font-bold">
+                Event date
+                <input
+                  min={minDate}
+                  name="date"
+                  type="date"
+                  required
+                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[#d5cbbd] bg-white px-3 py-[11px] text-base text-[#18232c]"
+                />
+              </label>
+
+              <label className="grid gap-[5px] text-sm font-bold">
+                Event location
+                <input
+                  name="venue"
+                  pattern={String.raw`.*\S.*`}
+                  title="Enter a city or venue, not only spaces."
+                  placeholder="City or venue"
+                  required
+                  maxLength={120}
+                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[#d5cbbd] bg-white px-3 py-[11px] text-base text-[#18232c]"
+                />
+              </label>
+
+              <label className="grid gap-[5px] text-sm font-bold">
+                Party size
+                <select
+                  name="party"
+                  required
+                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[#d5cbbd] bg-white px-3 py-[11px] text-base text-[#18232c]"
+                >
+                  <option value="1">Just me</option>
+                  <option>2–3 people</option>
+                  <option>4–6 people</option>
+                  <option>7+ people</option>
+                </select>
+              </label>
+
+              <button
+                type={step === 1 ? "submit" : "button"}
+                id="continue"
+                className="inline-flex min-h-[48px] w-full items-center justify-center border border-[#18232c] bg-[#18232c] px-5 py-[13px] text-sm text-white transition-colors duration-300"
+              >
+                Continue
+              </button>
+            </fieldset>
+
+            <fieldset
+              disabled={step !== 2}
+              hidden={step !== 2}
+              data-step="2"
+              className={step !== 2 ? "hidden" : "m-0 grid gap-[13px] border-0 p-0"}
+            >
+              <legend className="mb-[14px] p-0 text-[21px] font-bold leading-[1.02] tracking-[-.035em] [font-family:var(--serif)]">
+                Contact &amp; vision
+              </legend>
+
+              <label className="grid gap-[5px] text-sm font-bold">
+                Name
+                <input
+                  name="name"
+                  autoComplete="off"
+                  pattern={String.raw`.*\S.*`}
+                  title="Enter a sample name, not only spaces."
+                  placeholder="Demo name"
+                  required
+                  maxLength={80}
+                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[#d5cbbd] bg-white px-3 py-[11px] text-base text-[#18232c]"
+                />
+              </label>
+
+              <label className="grid gap-[5px] text-sm font-bold">
+                Email
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="off"
+                  inputMode="email"
+                  placeholder="demo@example.com"
+                  required
+                  maxLength={120}
+                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[#d5cbbd] bg-white px-3 py-[11px] text-base text-[#18232c]"
+                />
+              </label>
+
+              <label className="grid gap-[5px] text-sm font-bold">
+                Tell us about your vision (optional)
+                <textarea
+                  name="notes"
+                  placeholder="Style, timeline, inspiration…"
+                  rows={3}
+                  maxLength={500}
+                  className="min-h-[44px] w-full min-w-0 resize-y rounded-[2px] border border-[#d5cbbd] bg-white px-3 py-[11px] text-base text-[#18232c]"
+                />
+              </label>
+
+              <label className="check flex items-start gap-[10px] text-sm font-normal">
+                <input
+                  name="demoConsent"
+                  type="checkbox"
+                  required
+                  className="mt-[3px] h-[19px] min-h-0 w-[19px] accent-[#18232c]"
+                />
+                I understand this is a local demonstration, not a real enquiry.
+              </label>
+
+              <div className="form-actions grid grid-cols-[1fr_2fr] gap-[10px]">
+                <button
+                  onClick={() => setStep(1)}
+                  type="button"
+                  id="back"
+                  className="inline-flex min-h-[48px] items-center justify-center border border-[#18232c] bg-transparent px-5 py-[13px] text-sm text-[#18232c] transition-colors duration-300"
+                >
+                  Back
+                </button>
+                <button
+                  type={step === 2 ? "submit" : "button"}
+                  className="inline-flex min-h-[48px] items-center justify-center border border-[#18232c] bg-[#18232c] px-5 py-[13px] text-sm text-white transition-colors duration-300"
+                >
+                  Preview enquiry
+                </button>
+              </div>
+            </fieldset>
+          </form>
+
+          <div id="confirmation" className={step !== 3 ? "hidden" : "block text-center"}>
+            <div
+              aria-hidden="true"
+              className="success-mark mx-auto mb-4 grid h-[52px] w-[52px] place-items-center rounded-full border border-[#49765a] text-[28px] text-[#49765a]"
+            >
+              ✓
+            </div>
+            <h3
+              id="confirmation-title"
+              tabIndex={-1}
+              className="m-0 text-[29px] font-normal [font-family:var(--serif)]"
+            >
+              Your demo request is ready.
+            </h3>
+            <p className="my-3 text-sm text-[#625c57]">
+              See how the studio could receive structured event details. Nothing
+              has been transmitted.
+            </p>
+
+            <dl id="summary" className="m-0 border border-[#d4c7b6] p-[15px] text-left">
+              {summary.map(([label, value]) => (
+                <div
+                  key={label}
+                  className="flex justify-between gap-3 py-[5px] [overflow-wrap:anywhere]"
+                >
+                  <dt className="text-sm text-[#625c57]">{label}</dt>
+                  <dd className="m-0 max-w-[65%] text-right text-sm font-semibold">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <button
+              onClick={() => setStep(1)}
+              type="button"
+              className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center border border-[#18232c] bg-transparent px-5 py-3 text-sm text-[#18232c] hover:bg-[#e7ddcf]"
+            >
+              Edit event details
+            </button>
+            <button
+              onClick={resetForm}
+              type="button"
+              id="new-enquiry"
+              className="mt-4 inline-flex min-h-[48px] w-full items-center justify-center border border-[#18232c] bg-[#18232c] px-5 py-[13px] text-sm text-white transition-colors duration-300"
+            >
+              Start another demo
+            </button>
+          </div>
+        </div>
+      </dialog>
     </div>
   );
 }

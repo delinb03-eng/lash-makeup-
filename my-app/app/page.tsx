@@ -1,413 +1,1185 @@
-// @ts-nocheck
 "use client";
+
+import {
+  useRef,
+  useState,
+  useEffect,
+  type FormEvent,
+  type MouseEvent,
+} from "react";
+import Image from "next/image";
 import Header from "./components/header";
 import Footer from "./components/footer";
-import React, { useEffect, useRef } from "react";
-
-// Faithful V19 JSX conversion: original CSS keyframes, WebGL shader and interactions retained.
-// Tailwind utility classes from the source remain in JSX; non-Tailwind effects require source CSS.
-const exactV19CSS = `@font-face{font-family:Bodoni;src:url('/assets/v19-01.ttf') format('truetype');font-display:swap}@font-face{font-family:Bodoni;src:url('/assets/v19-02.ttf') format('truetype');font-style:italic;font-display:swap}@font-face{font-family:DM;src:url('/assets/v19-03.ttf') format('truetype');font-display:swap}
-:root{--ink:#111c26;--deep:#0c1722;--paper:#f3efe7;--gold:#d7b77d;--wine:#6e323a;--soft:#c1b9aa;--sans:DM,Arial,sans-serif;--serif:Bodoni,Georgia,serif}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:hidden}h1,h2,h3,p{margin:0}h1,h2,h3{font-weight:400;line-height:1.02}h1,h2{font-family:var(--serif);letter-spacing:-.065em}h2{font-size:clamp(62px,8vw,126px)}em{font-weight:400}button,input,select,textarea{font:inherit}button,a{touch-action:manipulation}a{color:inherit;text-decoration:none}button{cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #bb8b50;outline-offset:5px}.skip{position:fixed;top:-100px;left:15px;background:var(--paper);z-index:100;padding:12px}.skip:focus{top:15px}.header{position:absolute;inset:0 0 auto;z-index:5;color:#f5f0e6;display:flex;align-items:center;justify-content:space-between;margin:0 5.5%;padding:28px 0;border-bottom:1px solid #fff3;gap:40px}.brand{display:flex;align-items:center;gap:12px;white-space:nowrap;letter-spacing:.16em;font-size:12px;line-height:1.45}.brand .mark{font:italic 47px/1 var(--serif);letter-spacing:-.16em;color:var(--gold);padding-right:7px}.brand small{display:block;letter-spacing:.36em;text-align:center;font-size:10px}.header nav{display:flex;gap:34px;font-size:14px}.header nav a{padding:10px 0;position:relative}.header nav a:after,.text-link:after{content:'';height:1px;background:currentColor;position:absolute;left:0;bottom:3px;right:100%;transition:right .35s}.header nav a:hover:after,.text-link:hover:after{right:0}.header-cta{color:#fff;background:none;border:1px solid #e0c6909c;border-radius:100px;padding:12px 24px;display:flex;align-items:center;gap:18px}.dot{width:7px;height:7px;background:var(--gold);border-radius:100%}.menu-toggle{display:none;width:44px;height:44px;border:0;background:none;padding:11px}.menu-toggle span{display:block;height:1px;background:#fff;margin:7px 0}.hero{min-height:800px;height:100svh;max-height:1100px;position:relative;isolation:isolate;background:var(--deep);color:#f5efe3;overflow:hidden;display:flex;align-items:center}.hero-media{position:absolute;inset:0;z-index:-1;overflow:hidden}.hero-fallback,#hero-shader{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.hero-fallback{background:url('/assets/v19-04.jpg') center center/cover no-repeat;animation:hero-media 1.5s cubic-bezier(.22,.8,.2,1) both}.shade{position:absolute;inset:0;background:linear-gradient(90deg,#081320e5 0%,#0b15288a 33%,#07111d16 68%),linear-gradient(0deg,#0b1725b0,transparent 23%);pointer-events:none}#hero-shader{opacity:0;transition:opacity .6s}#hero-shader.ready{opacity:1}.hero-content{width:100%;padding:140px 5.5% 100px;position:relative}.eyebrow,.location{font-size:12px;letter-spacing:.19em;font-weight:600;text-transform:uppercase;line-height:1.4}.location{display:flex;gap:12px;align-items:center;color:var(--gold);margin-left:.6vw}.location>span{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold)}.hero h1{font-size:clamp(116px,15vw,240px);line-height:.82;margin-top:30px;letter-spacing:-.09em;font-weight:400;white-space:nowrap}.mask-line{display:block;overflow:hidden;padding:0 .12em .14em 0;margin-bottom:-.095em}.mask-line>span{display:block;animation:rise 1.3s cubic-bezier(.19,1,.22,1) both}.mask-line:nth-child(2)>span{animation-delay:.18s}.line-two{margin-left:7vw}.hero h1 em{color:#e1c899}.hero-sub{display:flex;align-items:center;gap:70px;margin:22px 0 0 .8vw;animation:fade-in 1s .6s both}.hero-sub p{font-size:clamp(16px,1.35vw,21px);color:#f3eeea}.round-cta{height:123px;width:123px;border-radius:50%;border:1px solid #e3c68c;background:#e3c68c;color:var(--deep);position:relative;display:grid;place-items:center;line-height:1.05;text-align:center;font-size:20px;font-family:var(--serif);font-style:italic;transition:background .3s,color .3s;isolation:isolate}.round-cta i{position:absolute;inset:7px;border:1px solid #0c17224d;border-radius:50%}.round-cta:hover{background:var(--deep);color:var(--gold)}.round-cta:hover i{border-color:var(--gold)}.hero-bottom{position:absolute;bottom:28px;left:5.5%;right:5.5%;display:flex;align-items:end;justify-content:space-between;gap:20px}.scroll-cue{font-size:12px;letter-spacing:.07em;display:flex;align-items:center;gap:14px}.scroll-line{display:block;width:1px;height:44px;background:#d7b77d66;position:relative;overflow:hidden}.scroll-line:after{content:'';height:19px;width:1px;background:var(--gold);position:absolute;top:-20px;animation:scroll-down 2s infinite}.hero-credit{text-align:right;font-size:11px;line-height:1.5;color:#f6f0e3d7}.intro{padding:125px 8% 100px;display:grid;grid-template-columns:1fr 3fr;gap:26px 40px;position:relative;max-width:1750px;margin:auto}.intro-side{padding-top:15px}.intro-side .eyebrow{color:#805558}.intro-side p{margin-top:25px;font-size:14px;color:#73665f}.intro h2{font-size:clamp(60px,7.2vw,105px);line-height:1.1}.intro h2 em,.about h2 em,.faq h2 em{color:var(--wine)}.intro-desc{grid-column:2;max-width:565px;font-size:20px;color:#555354;line-height:1.6}.trustline{grid-column:2;display:flex;align-items:center;flex-wrap:wrap;gap:22px;padding:22px 0 0;border-top:1px solid #cfc5b4;margin-top:20px;font-size:14px}.trustline strong{font-size:21px;margin-right:4px}.stars{color:#987234;letter-spacing:1px;white-space:nowrap;margin-right:8px}.trustline a{border-bottom:1px solid var(--wine);font-size:13px}.footnote{font-size:12px;color:#6c6560;grid-column:2}.artistry{display:grid;grid-template-columns:53% 47%;background:#e7ddcf;position:relative}.photo{background:#b2a08d no-repeat;background-size:300% 200%}.tile-0{background-position:0 0}.tile-1{background-position:50% 0}.tile-2{background-position:100% 0}.tile-3{background-position:0 100%}.tile-4{background-position:50% 100%}.tile-5{background-position:100% 100%}.art-sticky{position:sticky;top:0;align-self:start;height:100svh;min-height:570px;max-height:950px;overflow:hidden;background:#120f12;isolation:isolate}.story-image{position:absolute;inset:0;background-size:300% 200%;transition:opacity .8s cubic-bezier(.22,.8,.2,1);transform:scale(1.005)}.story-next{opacity:0}.story-overlay{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:25px 30px;color:white;background:linear-gradient(transparent,#0008);font-size:13px;letter-spacing:.07em}.story-overlay span:first-child{font-size:11px;letter-spacing:.2em}.art-chapters{padding:0 9%}.chapter{min-height:81svh;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:50px 0;gap:23px}.chapter .eyebrow{color:#76504d}.chapter h2{font-size:clamp(55px,6.7vw,104px);line-height:.94}.chapter h2 em{color:var(--wine)}.chapter p{font-size:18px;max-width:385px;color:#655c54}.text-link{display:inline-block;background:transparent;border:0;padding:6px 0;color:inherit;font-weight:600;font-size:15px;position:relative;border-bottom:1px solid #98734b}.text-link:after{bottom:-1px;background:var(--wine)}.lookbook{background:var(--deep);color:#f8f3e8;padding:110px 0 80px}.lookbook-head{padding:0 6%;display:grid;grid-template-columns:1.45fr 1fr;align-items:end;gap:35px}.lookbook .eyebrow,.contact .eyebrow{color:var(--gold);margin-bottom:20px}.lookbook h2{font-size:clamp(60px,8vw,125px)}.lookbook h2 em,.contact h2 em{color:var(--gold)}.lookbook-copy{max-width:460px;justify-self:end}.lookbook-copy p{color:#bfc1bf;font-size:16px;line-height:1.7;margin-bottom:24px}.filters{display:flex;flex-wrap:wrap;gap:8px}.filter{border:1px solid #ffffff3a;padding:10px 20px;color:#eae8e0;background:none;border-radius:40px;font-size:14px;transition:.25s}.filter.active,.filter:hover{color:var(--deep);background:var(--gold);border-color:var(--gold)}.gallery{display:flex;gap:23px;align-items:start;overflow-x:auto;padding:48px 6% 18px;scroll-snap-type:x mandatory;scrollbar-width:none;cursor:grab;touch-action:pan-x pan-y}.gallery::-webkit-scrollbar{display:none}.gallery.dragging{cursor:grabbing;scroll-snap-type:none;user-select:none}.gallery-item{flex:0 0 clamp(245px,31vw,460px);background:none;border:0;color:inherit;text-align:left;padding:0;scroll-snap-align:center;position:relative;cursor:pointer;transition:transform .45s}.gallery-item:nth-child(even){margin-top:58px}.gallery-item[hidden]{display:none!important}.gallery-image{display:block;aspect-ratio:1;transform-origin:center;transition:filter .3s,clip-path .5s;clip-path:inset(0)}.gallery-item:hover .gallery-image{clip-path:inset(2%);filter:brightness(1.1)}.gallery-caption{padding-top:13px;display:flex;justify-content:space-between;align-items:center}.gallery-caption strong{display:block;font:400 27px var(--serif)}.gallery-caption small{display:block;font-size:10px;letter-spacing:.18em;color:var(--gold)}.view-icon{font-size:26px;border:1px solid #ffffff60;width:38px;height:38px;display:grid;place-items:center;border-radius:50%;transition:transform .35s}.gallery-item:hover .view-icon{transform:rotate(90deg)}.gallery-controls{display:flex;align-items:center;gap:28px;padding:15px 6%}.gallery-progress{height:2px;flex:1;background:#ffffff33;overflow:hidden}.gallery-progress span{display:block;background:var(--gold);height:100%;width:20%;transition:transform .2s}.gallery-buttons{display:flex;gap:10px}.gallery-buttons button,.round{width:43px;height:43px;border-radius:50%;color:inherit;border:1px solid #ffffff6a;background:none;font-size:29px;line-height:1}.gallery-buttons button:disabled{opacity:.35;cursor:default}.lookbook-note{color:#b6b4ac;font-size:12px;padding:0 6%}.about{display:grid;grid-template-columns:1.15fr 1fr;gap:9%;max-width:1650px;padding:125px 7%;margin:auto;align-items:center}.about-visual{position:relative;padding-right:19%;padding-bottom:15%}.about-img{aspect-ratio:1;clip-path:inset(0)}.detail-img{position:absolute;bottom:0;right:0;width:43%;aspect-ratio:1;box-shadow:0 0 0 8px var(--paper)}.about-copy .eyebrow{color:var(--wine);margin-bottom:18px}.about-copy h2{font-size:clamp(65px,7.7vw,112px)}.about-copy p{margin:20px 0;color:#5c5251;font-size:17px;max-width:480px}.faq{display:grid;grid-template-columns:1fr 1.3fr;gap:10%;padding:80px 8%;background:#e8ded0}.faq .eyebrow{color:var(--wine);margin-bottom:18px}.faq h2{font-size:clamp(55px,6.8vw,100px)}.faq-list{border-top:1px solid #a99a8a}details{border-bottom:1px solid #a99a8a}summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:15px;align-items:center;padding:22px 0;font-size:16px;font-weight:600}summary::-webkit-details-marker{display:none}summary span{font-size:25px;transition:transform .3s}details[open] summary span{transform:rotate(45deg)}details p{font-size:16px;color:#60554d;padding:0 20px 20px 0}.contact{position:relative;isolation:isolate;min-height:640px;background:var(--deep);color:#faf4e9;display:grid;grid-template-columns:44% 56%;overflow:hidden}.contact-pic{aspect-ratio:1;align-self:center}.contact-copy{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:70px 7%;position:relative}.contact h2{font-size:clamp(62px,7.5vw,117px);line-height:.94}.contact .round-cta{margin-top:30px;align-self:flex-end}.contact-copy p{color:#c4c3bd;font-size:17px;margin-top:25px}.footer{background:var(--deep);color:#e9e4d9;padding:45px 6% 24px;border-top:1px solid #ffffff30;display:grid;grid-template-columns:1fr 1fr;gap:30px}.footer .brand{display:inline-flex}.footer p{color:#c2beb6;font-size:13px;margin-top:13px}.footer>p{grid-column:1/-1;border-top:1px solid #ffffff30;padding-top:18px}.footer-links{display:flex;align-items:flex-start;justify-content:flex-end;flex-wrap:wrap;gap:24px;font-size:14px}.footer a:hover{color:var(--gold)}.motion [data-reveal]{opacity:0;transform:translateY(32px);clip-path:inset(0 0 18% 0);transition:opacity .8s,transform .85s cubic-bezier(.2,.85,.2,1),clip-path 1s}.motion [data-reveal].seen{opacity:1;transform:none;clip-path:inset(0)}
-@keyframes rise{from{transform:translateY(115%)}to{transform:translateY(0)}}@keyframes hero-media{from{transform:scale(1.1);clip-path:inset(0 0 100% 0)}to{transform:scale(1);clip-path:inset(0)}}@keyframes fade-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}@keyframes scroll-down{to{top:60px}}
-dialog{border:0;max-height:92vh;max-height:92dvh;overscroll-behavior:contain;padding:0;box-shadow:0 18px 80px #0005;color:var(--ink)}dialog::backdrop{background:#08151dcc;backdrop-filter:blur(4px)}.close{position:absolute;right:14px;top:12px;z-index:2;border:1px solid #c6bda7;background:var(--paper);color:var(--ink);border-radius:50%;width:40px;height:40px;font-size:27px;line-height:1}.lightbox{background:var(--deep);color:white;width:min(620px,92vw);overflow:auto}.lightbox-image{width:100%;aspect-ratio:1;max-height:69vh;aspect-ratio:1;object-fit:contain}.lightbox-info{display:flex;align-items:center;justify-content:space-between;gap:14px;text-align:center;padding:18px}.lightbox-info h3{font:400 29px var(--serif)}.lightbox-info .eyebrow{color:#dfc795}.lightbox-info small{color:#bfc9cf}.round{width:44px;height:44px;border:1px solid #a8aab0;background:none;color:white;border-radius:50%;font-size:28px}.enquiry{width:min(570px,94vw);background:var(--paper);overflow:auto}.enquiry-inner{padding:35px 35px 30px;position:relative}.enquiry h2{font-size:38px;margin:12px 0}.demo-note{font-size:13px;color:#64666a}.step-track{height:4px;background:#e2dccc;margin:20px 0}.step-track span{display:block;width:50%;height:100%;background:var(--gold);transition:width .2s}.enquiry fieldset{padding:0;border:0;margin:0;display:grid;gap:13px}.enquiry fieldset[hidden],#confirmation[hidden]{display:none!important}.enquiry legend{font:400 23px var(--serif);margin-bottom:14px}.enquiry label{display:grid;gap:5px;font-size:14px;font-weight:600}.enquiry input,.enquiry select,.enquiry textarea{border:1px solid #d5cbbd;background:white;border-radius:2px;padding:11px 12px;min-width:0;width:100%;color:var(--ink);font-size:16px;min-height:44px}.enquiry textarea{resize:vertical}.enquiry label.check{display:flex;align-items:start;gap:10px;font-weight:400}.enquiry input[type="checkbox"]{width:19px;height:19px;min-height:0;margin-top:3px;accent-color:var(--ink)}.full{width:100%}.form-actions{display:grid;grid-template-columns:1fr 2fr;gap:10px}.success-mark{width:52px;height:52px;border:1px solid #49765a;color:#49765a;border-radius:50%;display:grid;place-items:center;font-size:28px;margin:0 auto 16px}#confirmation{text-align:center}#confirmation h3{font:400 29px var(--serif)}#confirmation p{color:#625c57;font-size:14px;margin:12px 0}#summary{text-align:left;border:1px solid #d4c7b6;padding:15px}#summary div{display:flex;justify-content:space-between;gap:12px;padding:5px 0;overflow-wrap:anywhere}#summary dt{color:#625c57;font-size:14px}#summary dd{margin:0;text-align:right;font-weight:600;font-size:14px;max-width:65%}body:has(dialog[open]){overflow:hidden}.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 20px;border:1px solid var(--ink);color:var(--ink);background:transparent;font-size:14px;min-height:48px}.btn.primary{background:var(--ink);color:white}.btn.primary:hover{background:#344657}.btn.secondary:hover{background:#e9ddca}.lightbox{max-width:min(650px,90vw);background:var(--deep)}.lightbox-image{max-height:none;aspect-ratio:1}.lightbox-info h3{font-family:var(--serif);font-size:30px}.lightbox-info .eyebrow{color:var(--gold);margin-bottom:8px}.enquiry{background:var(--paper);color:var(--ink)}.enquiry h2{font-size:clamp(34px,6vw,44px);line-height:1}.enquiry h2 em{color:var(--wine)}.enquiry .eyebrow{color:var(--wine)}.step-track span{background:#98734b}.enquiry .close{border-radius:50%}.enquiry legend{font-family:var(--serif)}
-@media(max-width:950px){.hero{min-height:690px}.hero h1{font-size:clamp(105px,16vw,180px)}.hero-sub{gap:32px}.header{gap:20px}.header nav{gap:20px}.intro{padding:90px 6%}.chapter{min-height:75svh}.art-sticky{min-height:0}.lookbook{padding-top:80px}.about{padding:90px 6%}.contact{min-height:480px}.contact-copy{padding:40px 6%}}
-@media(max-width:700px){.header{padding:15px 0;gap:14px}.brand{font-size:10px;gap:8px}.brand .mark{font-size:40px}.brand small{font-size:9px}.header-cta{margin-left:auto;padding:10px 15px;gap:9px;font-size:13px}.menu-toggle{display:block}.header nav{display:none;position:absolute;top:100%;left:-6%;right:-6%;padding:18px 6%;background:var(--deep);flex-direction:column;gap:5px}.header nav.open{display:flex}.hero{min-height:710px;height:100svh;max-height:930px;align-items:end}.hero-media{inset:0;height:100%;}.hero-fallback{background-position:67% center}.shade{background:linear-gradient(0deg,#0b1725 0%,#0b1725d6 21%,#0b172532 70%),linear-gradient(90deg,#08132070,transparent 80%)}.hero-content{padding:110px 6% 105px}.hero h1{font-size:clamp(82px,17vw,126px);white-space:nowrap;margin-top:20px}.line-two{margin-left:2vw}.hero-sub{align-items:center;margin-top:22px;gap:20px}.hero-sub p{font-size:15px;max-width:240px}.round-cta{width:94px;height:94px;flex-shrink:0;font-size:17px}.hero-bottom{bottom:18px;left:6%;right:6%}.hero-credit{font-size:10px;max-width:50%}.scroll-cue{font-size:11px;gap:7px}.scroll-line{height:29px}.intro{padding:70px 6%;grid-template-columns:1fr;gap:17px}.intro-side{padding:0}.intro-side p{display:none}.intro h2{font-size:clamp(53px,11vw,82px)}.intro-desc,.trustline,.footnote{grid-column:1}.intro-desc{font-size:18px}.trustline{padding-top:18px;gap:14px;font-size:13px}.trustline strong{font-size:19px}.artistry{display:block}.art-sticky{height:53svh;min-height:360px;max-height:520px;top:0;z-index:1}.story-overlay{padding:18px;font-size:12px}.art-chapters{padding:0 6%;position:relative;z-index:2;background:#e7ddcf}.chapter{min-height:0;gap:15px;padding:45px 0 60px;border-bottom:1px solid #ccbdae}.chapter h2{font-size:67px;line-height:.99}.chapter p{font-size:16px}.lookbook{padding:65px 0 45px}.lookbook-head{grid-template-columns:1fr;gap:22px}.lookbook h2{font-size:clamp(60px,12vw,87px)}.lookbook-copy{justify-self:start}.lookbook-copy p{margin-bottom:16px}.filter{padding:9px 17px}.gallery{gap:13px;padding-top:30px}.gallery-item{flex-basis:72vw}.gallery-item:nth-child(even){margin-top:25px}.gallery-caption strong{font-size:24px}.gallery-controls{gap:18px;padding-top:7px}.about{padding:70px 6%;grid-template-columns:1fr;gap:36px}.about-visual{padding-right:16%;padding-bottom:12%}.about-copy h2{font-size:80px}.faq{grid-template-columns:1fr;gap:27px;padding:65px 6%}.faq h2{font-size:70px}.contact{display:block;min-height:0}.contact-pic{aspect-ratio:1.25}.contact-copy{padding:45px 6% 60px}.contact h2{font-size:clamp(65px,13vw,93px)}.contact .round-cta{margin-top:20px}.footer{grid-template-columns:1fr;gap:20px}.footer-links{justify-content:flex-start;gap:18px}.enquiry-inner{padding:30px 20px}.lightbox-info{padding:14px}.lightbox-info h3{font-size:23px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.motion [data-reveal]{opacity:1;transform:none;clip-path:none}}
-.photo{background-size:cover;background-position:center}
-.tile-0{background-image:url('/assets/v19-05.jpg')}.tile-1{background-image:url('/assets/v19-06.jpg')}.tile-2{background-image:url('/assets/v19-07.jpg')}.tile-3{background-image:url('/assets/v19-08.jpg')}.tile-4{background-image:url('/assets/v19-09.jpg')}.tile-5{background-image:url('/assets/v19-10.jpg')}
-.story-image{background-size:cover;background-position:center}.magnetic{transition:translate .22s ease-out,background .3s,color .3s}
-@media(max-width:700px){.art-sticky{display:none}.chapter:before{content:'';width:100%;aspect-ratio:1;background-size:cover;background-position:center;display:block;margin:0 0 13px}.chapter[data-look="0"]:before{background-image:url('/assets/v19-05.jpg')}.chapter[data-look="2"]:before{background-image:url('/assets/v19-07.jpg')}.chapter[data-look="4"]:before{background-image:url('/assets/v19-09.jpg')}.chapter{padding:35px 0 50px}}
-/* Allow the display face's extended descenders to remain inside animated masks. */
-.mask-line{padding-bottom:.26em;margin-bottom:-.215em}
-.hero-fallback{inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);transition:translate .5s cubic-bezier(.22,.8,.2,1)}
-@media(max-width:380px){.header{gap:8px}.brand .mark{font-size:34px}.brand{gap:5px}.header-cta{padding:8px 11px}.hero h1{font-size:76px}.hero-sub{gap:13px}.hero-sub p{font-size:14px}.round-cta{width:83px;height:83px}.hero-credit{font-size:9px}}
-
-/* V3: intentional editorial type system. Cormorant for expression, Manrope for clarity. */
-@font-face{font-family:StudioSerif;src:url('/assets/v19-01.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:StudioSerif;src:url('/assets/v19-02.ttf') format('truetype');font-style:italic;font-weight:400;font-display:swap}
-@font-face{font-family:StudioSans;src:url('/assets/v19-03.ttf') format('truetype');font-style:normal;font-weight:400;font-display:swap}
-@font-face{font-family:StudioSans;src:url('/assets/v19-11.ttf') format('truetype');font-style:normal;font-weight:600 800;font-display:swap}
-:root{--serif:StudioSerif,Georgia,serif;--sans:StudioSans,Arial,sans-serif;--paper:#f7f3eb;--wine:#77383b}
-body{letter-spacing:-.012em;line-height:1.65}
-h1,h2{letter-spacing:-.045em}
-.hero h1{font-size:clamp(116px,15vw,218px);font-weight:400;line-height:.83;letter-spacing:-.058em}
-.hero h1 em{color:#e7cda0}
-.mask-line{padding-bottom:.23em;margin-bottom:-.17em}
-.hero-content{padding-top:130px}
-.hero-sub{margin-top:30px;gap:45px}
-.hero-sub p{font-size:18px;letter-spacing:.005em;line-height:1.65}
-.hero .round-cta{font:600 13px/1.35 var(--sans);letter-spacing:.01em}
-.round-cta i{inset:6px}
-.header .brand{font-family:var(--sans);font-size:12px;letter-spacing:.105em;font-weight:700}
-.brand .mark{font:italic 48px/1 var(--serif);letter-spacing:-.10em}
-.brand small{font-weight:400;letter-spacing:.25em}
-.header nav{font-size:14px;font-weight:600;gap:32px}
-.header-cta{font-size:14px;font-weight:600}
-.eyebrow,.location{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.12em}
-.intro{padding-top:110px;padding-bottom:90px;grid-template-columns:minmax(170px,.8fr) minmax(0,3fr);gap:24px 54px}
-.intro h2{font-size:clamp(57px,7vw,105px);line-height:.94;letter-spacing:-.05em;max-width:950px}
-.intro-desc{font-size:18px;max-width:590px;color:#4a4947;line-height:1.75}
-.intro-side{border-right:1px solid #d6cabe;padding-right:24px}
-.trustline{margin-top:9px;padding-top:18px}
-.trustline strong{font-family:var(--sans);font-weight:700;font-size:19px}
-.footnote{font-size:12px}
-.artistry{background:#f0e8dc}
-.art-chapters{padding:0 10%}
-.chapter{gap:19px;min-height:75svh}
-.chapter .eyebrow{color:#7d4343;letter-spacing:.10em}
-.chapter h2{font-family:var(--sans);font-weight:700;font-size:clamp(49px,5.1vw,87px);line-height:.99;letter-spacing:-.065em}
-.chapter p{font-size:17px;line-height:1.75;color:#514c47}
-.text-link{font-family:var(--sans);font-size:14px;font-weight:700;border-bottom-color:#8d5654}
-.story-overlay{font-size:14px;letter-spacing:.01em}
-.story-overlay span:first-child{font-size:11px;letter-spacing:.14em}
-.lookbook-head{grid-template-columns:1fr 1fr;align-items:end}
-.lookbook h2{font-family:var(--serif);font-size:clamp(78px,10vw,157px);line-height:.78;letter-spacing:-.055em}
-.lookbook-copy p{font-size:16px;line-height:1.65}
-.filter{font-size:14px;font-weight:600;letter-spacing:0}
-.gallery-caption strong{font-family:var(--sans);font-size:19px;font-weight:600;letter-spacing:-.03em}
-.gallery-caption small{font-size:11px;font-weight:600;letter-spacing:.075em}
-.about-copy h2{font-size:clamp(72px,8.6vw,130px);line-height:.85}
-.about-copy p{font-size:17px;line-height:1.75;color:#4e4946}
-.faq h2{font-family:var(--sans);font-size:clamp(42px,5.2vw,82px);font-weight:700;letter-spacing:-.06em;line-height:1.02}
-.faq summary{font-weight:700}
-.contact h2{font-size:clamp(67px,7.6vw,118px);line-height:.9}
-.contact .round-cta{font:600 14px/1.25 var(--sans)}
-.enquiry h2{font:400 clamp(37px,6vw,48px)/.95 var(--serif);letter-spacing:-.035em}
-.enquiry legend,.lightbox-info h3{font-family:var(--sans);font-size:21px;font-weight:700;letter-spacing:-.035em}
-.enquiry label{font-weight:700;letter-spacing:0}
-.footer{font-size:14px}
-@media(max-width:950px){.hero h1{font-size:clamp(98px,15vw,190px)}.chapter h2{font-size:clamp(43px,5.8vw,67px)}.lookbook h2{font-size:clamp(73px,10vw,118px)}}
-@media(max-width:700px){.header .brand{font-size:10px}.brand .mark{font-size:39px}.header nav{gap:8px;font-size:16px}.header-cta{font-size:13px}.hero-content{padding:100px 6% 105px}.hero h1{font-size:clamp(76px,16.8vw,118px);line-height:.83}.hero-sub{margin-top:20px;gap:18px}.hero-sub p{font-size:15px;max-width:222px}.hero .round-cta{font-size:11px}.intro{padding:64px 6%;grid-template-columns:1fr;gap:20px}.intro-side{border-right:0;border-bottom:1px solid #d6cabe;padding:0 0 14px}.intro h2{font-size:clamp(52px,12vw,82px)}.intro-desc{font-size:17px}.intro .footnote{line-height:1.5}.art-chapters{padding:0 6%}.chapter{min-height:0;padding:33px 0 46px;gap:15px}.chapter h2{font-size:clamp(43px,10vw,64px)}.chapter p{font-size:16px}.lookbook-head{grid-template-columns:1fr;gap:24px}.lookbook h2{font-size:clamp(71px,14.5vw,104px)}.gallery-caption strong{font-size:17px}.about-copy h2{font-size:82px}.faq h2{font-size:50px}.contact h2{font-size:clamp(59px,12vw,94px)}.contact .round-cta{font-size:12px}}
-@media(max-width:380px){.header .brand{font-size:9px;letter-spacing:.07em}.brand .mark{font-size:34px}.hero h1{font-size:75px}.hero-sub p{font-size:13px}.hero .round-cta{font-size:10px}}
-
-/* V4 — edited as an editorial brand, not a collection of effects. */
-:root{--deep:#101c2a;--paper:#faf7f0;--ink:#18232c;--gold:#dfc28b;--wine:#713c3e}
-html{scroll-padding-top:82px}
-.header{position:fixed;inset:0 0 auto;margin:0;padding:20px 5.5%;gap:30px;border-bottom:1px solid #ffffff26;transition:background .25s,padding .25s,box-shadow .25s}
-.header.scrolled{background:var(--deep);padding-block:11px;box-shadow:0 2px 18px #0002}
-.header .brand{font-size:13px;letter-spacing:.08em}
-.header .brand .mark{font-size:44px}.header .brand small{font-size:10px}
-.header nav{gap:36px;font-weight:600;font-size:15px}
-.header-cta{border-radius:2px;padding:10px 20px;min-height:44px;border-color:#e4c98e;background:#0b14263b;white-space:nowrap}
-.header-cta:hover{background:var(--gold);color:var(--ink)}
-.hero{min-height:730px;max-height:1030px}
-.hero-content{padding:150px 5.5% 114px}
-.hero h1{font-size:clamp(110px,13vw,198px);letter-spacing:-.053em;line-height:.84;margin-top:26px}
-.hero .line-two{margin-left:0}
-.hero h1 em{color:#e5ca99}
-.location{margin-left:0;letter-spacing:.105em;font-size:13px}
-.hero-sub{display:block;margin:28px 0 0}
-.hero-sub p{max-width:480px;color:#f6f2e9;font-size:18px}
-.hero-actions{display:flex;align-items:center;gap:26px;margin-top:28px}
-.studio-cta{background:var(--gold);color:#13202a;border:1px solid var(--gold);padding:15px 25px;min-height:52px;display:inline-flex;align-items:center;justify-content:center;border-radius:2px;font:700 14px/1.25 var(--sans);transition:background .25s,color .25s,translate .22s}
-.studio-cta:hover{background:#f8e1b3;border-color:#f8e1b3}
-.hero-work{color:#fff;font-size:14px;font-weight:600;border-bottom:1px solid #ffffff85;padding:6px 0}
-.hero-work:hover{color:var(--gold)}
-.hero-credit{font-size:12px;color:#fff}
-.scroll-cue{font-size:13px}
-.intro{padding:86px 8% 76px;grid-template-columns:1fr 2.6fr;gap:24px 55px}
-.intro-side{border:0;padding:10px 0;align-self:start}
-.intro-side .eyebrow{font-size:13px;color:var(--wine);letter-spacing:.09em}
-.intro-main{display:grid;gap:22px}
-.intro h2{font-size:clamp(64px,6.6vw,106px);line-height:.91;letter-spacing:-.05em}
-.intro-desc{max-width:520px;font-size:18px}
-.trustline{grid-column:2;gap:20px;padding-top:20px;font-size:14px}
-.footnote{margin-top:-13px;font-size:12px}
-.artistry{grid-template-columns:52% 48%;background:#ebdfd0}
-.art-sticky{top:68px;height:calc(100svh - 68px);min-height:0;max-height:770px}
-.art-chapters{padding:0 11%}
-.chapter{min-height:64svh;gap:22px;border-bottom:1px solid #aa97866b;padding:68px 0}
-.chapter:last-child{border-bottom:0}
-.chapter h2{font-family:var(--serif);font-weight:400;font-size:clamp(55px,5.7vw,92px);line-height:.9;letter-spacing:-.04em}
-.chapter p{max-width:360px;font-size:17px;color:#3f3935}
-.text-link{min-height:44px;display:inline-flex;align-items:center;padding-block:7px;font-size:14px}
-.story-overlay{font-size:14px}.story-overlay span:first-child{font-size:12px}
-.lookbook{padding:86px 0 58px}
-.lookbook-head{grid-template-columns:1.2fr 1fr;gap:36px}
-.lookbook h2{font-size:clamp(65px,7.9vw,122px);line-height:.92;letter-spacing:-.045em}
-.lookbook-copy{justify-self:end;width:100%}
-.lookbook-copy p{margin-bottom:13px}
-.filters{gap:22px;border-bottom:1px solid #ffffff3b}
-.filter{border:0;border-bottom:2px solid transparent;border-radius:0;padding:9px 0 12px;min-height:44px;font-size:14px;font-weight:600}
-.filter.active,.filter:hover{background:none;color:var(--gold);border-color:var(--gold)}
-.gallery-disclaimer{margin:32px 6% 0;color:#c7c7be;font-size:12px}
-.gallery{gap:20px;padding-top:18px;padding-bottom:10px}
-.gallery-item{flex-basis:clamp(245px,28.2vw,450px)}
-.gallery-item:nth-child(even){margin-top:32px}
-.gallery-caption strong{font-size:17px;font-weight:600}
-.gallery-caption small{font-size:12px;letter-spacing:.04em}
-.view-icon{width:34px;height:34px;font-size:21px;border-color:#fff4}
-.gallery-controls{padding:12px 6% 0}
-.about{padding:100px 8%;gap:8%}
-.about-visual{padding-bottom:17%}
-.image-note{position:absolute;left:0;bottom:2%;max-width:52%;font-size:12px;color:#655954;line-height:1.45}
-.about-copy h2{font-size:clamp(65px,6.3vw,102px);line-height:.92}
-.about-copy .eyebrow{font-size:13px;letter-spacing:.1em}
-.faq{background:#ece5da;padding:78px 8%;gap:8%}
-.faq h2{font-family:var(--serif);font-weight:400;font-size:clamp(60px,6vw,96px);line-height:.9;letter-spacing:-.04em}
-.contact{min-height:560px;grid-template-columns:40% 60%}
-.contact-pic{height:100%;aspect-ratio:auto;align-self:stretch}
-.contact-copy{padding:70px 11%}
-.contact h2{font-size:clamp(70px,7.2vw,112px);line-height:.9}
-.contact-copy p{font-size:18px;max-width:370px;margin:24px 0}
-.contact-note{font-size:12px;color:#d1cbc1;margin-top:13px}
-.footer{padding-block:35px 24px}
-@media(max-width:950px){.header{gap:16px}.header nav{gap:22px}.hero h1{font-size:clamp(100px,14vw,156px)}.chapter h2{font-size:clamp(45px,6vw,66px)}.intro{gap:24px 35px}.contact{min-height:480px}.contact-copy{padding:45px 9%}}
-@media(max-width:700px){
-html{scroll-padding-top:71px}
-.header,.header.scrolled{padding:10px 5%;gap:10px}
-.header .brand{font-size:10px;gap:6px;letter-spacing:.04em}.header .brand .mark{font-size:35px}.header .brand small{font-size:9px}
-.header-cta{font-size:12px;padding:8px 10px;min-height:44px;letter-spacing:-.025em}
-.menu-toggle{flex:0 0 40px;padding:8px}.header nav{left:0;right:0;padding:12px 5% 18px;gap:0}.header nav a{font-size:16px;padding:12px 0}
-.hero{min-height:670px;height:100svh;max-height:900px}
-.hero-fallback{background-position:66% 40%}
-.hero-content{padding:100px 6% 100px}
-.location{font-size:11px;letter-spacing:.07em}
-.hero h1{font-size:clamp(70px,14.1vw,105px);margin-top:18px;letter-spacing:-.055em}
-.hero-sub{margin-top:18px}.hero-sub p{font-size:16px;max-width:100%;line-height:1.5}
-.hero-sub p br{display:none}.hero-actions{gap:16px;margin-top:20px;flex-wrap:wrap}
-.studio-cta{padding:14px 17px;font-size:14px}
-.hero-work{font-size:13px}
-.hero-bottom{bottom:18px;gap:10px}.hero-credit{font-size:11px;line-height:1.35;max-width:56%}.scroll-cue{font-size:12px;max-width:43%}
-.intro{padding:55px 6%;grid-template-columns:1fr;gap:16px}
-.intro-side{padding:0;border:0}.intro-main{gap:18px}.intro h2{font-size:clamp(52px,11vw,74px)}
-.intro-desc{font-size:16px}.trustline,.footnote{grid-column:1}.trustline{gap:12px;font-size:13px}.footnote{margin:0}
-.art-chapters{background:#ebdfd0;padding:0 6%}
-.chapter{min-height:0;padding:28px 0 36px;gap:13px}.chapter:before{margin-bottom:9px}.chapter h2{font-size:clamp(48px,10vw,72px)}.chapter h2 br{display:none}
-.chapter p{font-size:16px}
-.lookbook{padding:56px 0 37px}.lookbook-head{grid-template-columns:1fr;gap:18px}.lookbook h2{font-size:clamp(60px,12.8vw,88px)}
-.filters{gap:23px;flex-wrap:wrap}.gallery-disclaimer{margin-top:20px}
-.gallery{gap:14px;padding-top:14px}.gallery-item{flex-basis:74vw}.gallery-item:nth-child(even){margin-top:17px}.gallery-caption strong{font-size:16px}
-.about{padding:60px 6%;gap:29px}.about-visual{padding-bottom:18%}.about-copy h2{font-size:clamp(61px,13vw,90px)}.about-copy p{font-size:16px}
-.faq{padding:51px 6%;gap:22px}.faq h2{font-size:61px}
-.contact{display:grid;grid-template-columns:1fr;min-height:0}.contact-pic{height:auto;aspect-ratio:1.3;background-position:center 37%}
-.contact-copy{padding:45px 6% 52px}.contact h2{font-size:clamp(63px,14vw,88px)}.contact-copy p{font-size:16px;margin:20px 0}
-}
-@media(max-width:380px){.header .brand{font-size:9px}.header .brand .mark{font-size:30px}.header-cta{font-size:11px;padding-inline:8px}.menu-toggle{flex-basis:32px}.hero h1{font-size:65px}.hero-sub p{font-size:16px}.hero-actions{gap:12px}.hero-work{font-size:12px}}
-@media(prefers-reduced-motion:reduce){.header,.studio-cta{transition:none}.hero-fallback{translate:none!important}}
-.filter:not(.active):hover{border-color:transparent;color:#fff}
-.filter.active{color:var(--gold);border-color:var(--gold)}
-
-/*! tailwindcss v4.3.5 | MIT License | https://tailwindcss.com */
-@layer properties{@supports (((-webkit-hyphens:none)) and (not (margin-trim:block))) or ((-moz-orient:inline) and (not (color:rgb(from red r g b)))){*,:before,:after,::backdrop{--tw-scroll-snap-strictness:proximity;--tw-border-style:solid;--tw-leading:initial;--tw-font-weight:initial;--tw-tracking:initial;--tw-duration:initial;--tw-ease:initial;--tw-translate-x:0;--tw-translate-y:0;--tw-translate-z:0;--tw-outline-style:solid}}}:root,:host{--color-white:#fff;--spacing:.25rem;--text-xs:.75rem;--text-xs--line-height:calc(1 / .75);--text-sm:.875rem;--text-sm--line-height:calc(1.25 / .875);--text-base:1rem;--text-base--line-height:calc(1.5 / 1);--text-xl:1.25rem;--text-xl--line-height:calc(1.75 / 1.25);--text-3xl:1.875rem;--text-3xl--line-height:calc(2.25 / 1.875);--text-4xl:2.25rem;--text-4xl--line-height:calc(2.5 / 2.25);--text-5xl:3rem;--text-5xl--line-height:1;--font-weight-normal:400;--font-weight-medium:500;--tracking-wide:.025em;--leading-tight:1.25;--leading-relaxed:1.625;--ease-out:cubic-bezier(0, 0, .2, 1);--default-transition-duration:.15s;--default-transition-timing-function:cubic-bezier(.4, 0, .2, 1)}.absolute{position:absolute}.relative{position:relative}.inset-0{inset:0}.top-0{top:0}.right-4{right:calc(var(--spacing) * 4)}.bottom-4{bottom:calc(var(--spacing) * 4)}.left-0{left:0}.mx-auto{margin-inline:auto}.mt-0{margin-top:0}.mt-2{margin-top:calc(var(--spacing) * 2)}.mt-3{margin-top:calc(var(--spacing) * 3)}.mt-4{margin-top:calc(var(--spacing) * 4)}.mt-5{margin-top:calc(var(--spacing) * 5)}.mt-8{margin-top:calc(var(--spacing) * 8)}.mt-10{margin-top:calc(var(--spacing) * 10)}.mt-12{margin-top:calc(var(--spacing) * 12)}.block{display:block}.flex{display:flex}.grid{display:grid}.hidden{display:none}.inline-flex{display:inline-flex}.aspect-\[3\/4\]{aspect-ratio:3/4}.aspect-\[4\/5\]{aspect-ratio:4/5}.size-11{width:calc(var(--spacing) * 11);height:calc(var(--spacing) * 11)}.size-12{width:calc(var(--spacing) * 12);height:calc(var(--spacing) * 12)}.size-full{width:100%;height:100%}.h-0\.5{height:calc(var(--spacing) * .5)}.h-full{height:100%}.min-h-11{min-height:calc(var(--spacing) * 11)}.w-1\/4{width:25%}.w-\[64vw\]{width:64vw}.w-\[66vw\]{width:66vw}.w-\[70vw\]{width:70vw}.w-\[76vw\]{width:76vw}.w-\[78vw\]{width:78vw}.max-w-\[360px\]{max-width:360px}.max-w-\[1600px\]{max-width:1600px}.flex-1{flex:1}.shrink-0{flex-shrink:0}.grow-0{flex-grow:0}.cursor-grab{cursor:grab}.snap-x{scroll-snap-type:x var(--tw-scroll-snap-strictness)}.snap-mandatory{--tw-scroll-snap-strictness:mandatory}.snap-start{scroll-snap-align:start}.\[scroll-padding-inline\:1\.5rem\]{scroll-padding-inline:1.5rem}.\[scrollbar-width\:none\]{scrollbar-width:none}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.place-items-center{place-items:center}.items-center{align-items:center}.items-end{align-items:flex-end}.items-start{align-items:flex-start}.justify-between{justify-content:space-between}.gap-3{gap:calc(var(--spacing) * 3)}.gap-4{gap:calc(var(--spacing) * 4)}.gap-5{gap:calc(var(--spacing) * 5)}.gap-6{gap:calc(var(--spacing) * 6)}.gap-7{gap:calc(var(--spacing) * 7)}.gap-8{gap:calc(var(--spacing) * 8)}.gap-x-6{column-gap:calc(var(--spacing) * 6)}.gap-y-1{row-gap:var(--spacing)}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.rounded-full{border-radius:2147483647px}.border{border-style:var(--tw-border-style);border-width:1px}.border-0{border-style:var(--tw-border-style);border-width:0}.border-y{border-block-style:var(--tw-border-style);border-block-width:1px}.border-t{border-top-style:var(--tw-border-style);border-top-width:1px}.border-b{border-bottom-style:var(--tw-border-style);border-bottom-width:1px}.border-solid{--tw-border-style:solid;border-style:solid}.border-\[\#77383b\]{border-color:#77383b}.border-\[\#292522\]\/20{border-color:oklab(26.777% .00414943 .00699247/.2)}.border-\[\#292522\]\/30{border-color:oklab(26.777% .00414943 .00699247/.3)}.border-transparent{border-color:#0000}.bg-\[\#77383b\]{background-color:#77383b}.bg-\[\#292522\]\/15{background-color:oklab(26.777% .00414943 .00699247/.15)}.bg-\[\#e5dcd0\]{background-color:#e5dcd0}.bg-\[\#f7f3eb\]{background-color:#f7f3eb}.bg-transparent{background-color:#0000}.object-cover{object-fit:cover}.p-0{padding:0}.px-0{padding-inline:0}.px-6{padding-inline:calc(var(--spacing) * 6)}.py-2{padding-block:calc(var(--spacing) * 2)}.py-3{padding-block:calc(var(--spacing) * 3)}.py-4{padding-block:calc(var(--spacing) * 4)}.py-16{padding-block:calc(var(--spacing) * 16)}.pt-1{padding-top:var(--spacing)}.pt-8{padding-top:calc(var(--spacing) * 8)}.pb-4{padding-bottom:calc(var(--spacing) * 4)}.pb-9{padding-bottom:calc(var(--spacing) * 9)}.text-left{text-align:left}.\[font-family\:var\(--sans\)\]{font-family:var(--sans)}.\[font-family\:var\(--serif\)\]{font-family:var(--serif)}.text-3xl{font-size:var(--text-3xl);line-height:var(--tw-leading,var(--text-3xl--line-height))}.text-4xl{font-size:var(--text-4xl);line-height:var(--tw-leading,var(--text-4xl--line-height))}.text-sm{font-size:var(--text-sm);line-height:var(--tw-leading,var(--text-sm--line-height))}.text-xl{font-size:var(--text-xl);line-height:var(--tw-leading,var(--text-xl--line-height))}.text-xs{font-size:var(--text-xs);line-height:var(--tw-leading,var(--text-xs--line-height))}.text-\[clamp\(26px\,2\.7vw\,38px\)\]{font-size:clamp(26px,2.7vw,38px)}.text-\[clamp\(70px\,11vw\,168px\)\]{font-size:clamp(70px,11vw,168px)}.leading-\[0\.86\]{--tw-leading:.86;line-height:.86}.leading-none{--tw-leading:1;line-height:1}.leading-relaxed{--tw-leading:var(--leading-relaxed);line-height:var(--leading-relaxed)}.leading-tight{--tw-leading:var(--leading-tight);line-height:var(--leading-tight)}.font-medium{--tw-font-weight:var(--font-weight-medium);font-weight:var(--font-weight-medium)}.font-normal{--tw-font-weight:var(--font-weight-normal);font-weight:var(--font-weight-normal)}.tracking-\[-0\.065em\]{--tw-tracking:-.065em;letter-spacing:-.065em}.tracking-wide{--tw-tracking:var(--tracking-wide);letter-spacing:var(--tracking-wide)}.text-\[\#77383b\]{color:#77383b}.text-\[\#292522\]{color:#292522}.text-\[\#716760\]{color:#716760}.transition-colors{transition-property:color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,--tw-gradient-from,--tw-gradient-via,--tw-gradient-to;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.transition-transform{transition-property:transform,translate,scale,rotate;transition-timing-function:var(--tw-ease,var(--default-transition-timing-function));transition-duration:var(--tw-duration,var(--default-transition-duration))}.duration-300{--tw-duration:.3s;transition-duration:.3s}.duration-700{--tw-duration:.7s;transition-duration:.7s}.ease-out{--tw-ease:var(--ease-out);transition-timing-function:var(--ease-out)}@media (hover:hover){:is(:where(.group):hover .group-hover\:translate-x-1){--tw-translate-x:var(--spacing);translate:var(--tw-translate-x) var(--tw-translate-y)}:is(:where(.group):hover .group-hover\:-translate-y-1){--tw-translate-y:calc(var(--spacing) * -1);translate:var(--tw-translate-x) var(--tw-translate-y)}:is(:where(.group):hover .group-hover\:scale-\[1\.045\]){scale:1.045}.hover\:border-\[\#77383b\]:hover{border-color:#77383b}.hover\:bg-\[\#77383b\]:hover{background-color:#77383b}.hover\:text-\[\#77383b\]:hover{color:#77383b}.hover\:text-white:hover{color:var(--color-white)}}.focus-visible\:outline-2:focus-visible{outline-style:var(--tw-outline-style);outline-width:2px}.focus-visible\:outline-offset-\[-2px\]:focus-visible{outline-offset:-2px}.focus-visible\:outline-\[\#77383b\]:focus-visible{outline-color:#77383b}.disabled\:cursor-not-allowed:disabled{cursor:not-allowed}.disabled\:opacity-30:disabled{opacity:.3}.aria-pressed\:border-\[\#77383b\][aria-pressed=true]{border-color:#77383b}.aria-pressed\:text-\[\#77383b\][aria-pressed=true]{color:#77383b}@media (prefers-reduced-motion:reduce){.motion-reduce\:transform-none{transform:none}.motion-reduce\:transition-none{transition-property:none}}@media (min-width:48rem){.md\:mt-12{margin-top:calc(var(--spacing) * 12)}.md\:mt-16{margin-top:calc(var(--spacing) * 16)}.md\:mt-20{margin-top:calc(var(--spacing) * 20)}.md\:mt-24{margin-top:calc(var(--spacing) * 24)}.md\:inline{display:inline}.md\:w-\[min\(23vw\,325px\)\]{width:min(23vw,325px)}.md\:w-\[min\(24vw\,340px\)\]{width:min(24vw,340px)}.md\:w-\[min\(25vw\,350px\)\]{width:min(25vw,350px)}.md\:w-\[min\(30vw\,420px\)\]{width:min(30vw,420px)}.md\:w-\[min\(34vw\,480px\)\]{width:min(34vw,480px)}.md\:\[scroll-padding-inline\:4rem\]{scroll-padding-inline:4rem}.md\:flex-row{flex-direction:row}.md\:items-center{align-items:center}.md\:gap-9{gap:calc(var(--spacing) * 9)}.md\:gap-10{gap:calc(var(--spacing) * 10)}.md\:gap-x-10{column-gap:calc(var(--spacing) * 10)}.md\:px-16{padding-inline:calc(var(--spacing) * 16)}.md\:py-5{padding-block:calc(var(--spacing) * 5)}.md\:py-28{padding-block:calc(var(--spacing) * 28)}.md\:text-4xl{font-size:var(--text-4xl);line-height:var(--tw-leading,var(--text-4xl--line-height))}.md\:text-5xl{font-size:var(--text-5xl);line-height:var(--tw-leading,var(--text-5xl--line-height))}.md\:text-base{font-size:var(--text-base);line-height:var(--tw-leading,var(--text-base--line-height))}}@media (min-width:64rem){.lg\:grid-cols-\[1\.5fr_1fr\]{grid-template-columns:1.5fr 1fr}.lg\:gap-12{gap:calc(var(--spacing) * 12)}.lg\:justify-self-end{justify-self:flex-end}.lg\:pb-2{padding-bottom:calc(var(--spacing) * 2)}.lg\:pb-14{padding-bottom:calc(var(--spacing) * 14)}}.\[\&\.dragging\]\:cursor-grabbing.dragging{cursor:grabbing}.\[\&\.dragging\]\:snap-none.dragging{scroll-snap-type:none}.\[\&\.dragging\]\:select-none.dragging{-webkit-user-select:none;user-select:none}.\[\&\:\:-webkit-scrollbar\]\:hidden::-webkit-scrollbar{display:none}.\[\&\[hidden\]\]\:hidden[hidden]{display:none}@property --tw-scroll-snap-strictness{syntax:"*";inherits:false;initial-value:proximity}@property --tw-border-style{syntax:"*";inherits:false;initial-value:solid}@property --tw-leading{syntax:"*";inherits:false}@property --tw-font-weight{syntax:"*";inherits:false}@property --tw-tracking{syntax:"*";inherits:false}@property --tw-duration{syntax:"*";inherits:false}@property --tw-ease{syntax:"*";inherits:false}@property --tw-translate-x{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-y{syntax:"*";inherits:false;initial-value:0}@property --tw-translate-z{syntax:"*";inherits:false;initial-value:0}@property --tw-outline-style{syntax:"*";inherits:false;initial-value:solid}
-
-#approach{isolation:isolate}#approach .approach-glow{position:absolute;pointer-events:none;inset:-25% -20% auto auto;width:75%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(163,105,104,.16),transparent 66%);z-index:-1}
-#approach .approach-shell{max-width:1560px;margin:auto;padding:42px clamp(24px,5.5vw,94px) 72px}
-#approach .approach-topline,#approach .approach-rule{display:flex;justify-content:space-between;gap:20px;font-size:10px;letter-spacing:.23em;font-weight:500;line-height:1.6}
-#approach .approach-topline{padding-bottom:22px;border-bottom:1px solid rgba(255,240,225,.25)}
-#approach .approach-heading{display:grid;grid-template-columns:25% 75%;gap:0;padding:clamp(60px,8vw,140px) 0 clamp(65px,9vw,145px)}
-#approach .approach-intro-label{display:flex;align-items:flex-start;gap:14px;font-size:10px;letter-spacing:.17em;line-height:1.8;color:#d4b8ad}
-#approach .approach-star{font-size:36px;line-height:.9;color:#d7a5a1}
-#approach h2{font-family:var(--serif),Georgia,serif;font-size:clamp(64px,9vw,150px);font-weight:400;line-height:.89;letter-spacing:-.065em;margin:0;color:#f8f0e8}
-#approach h2 em{font-weight:400;color:#c99591}
-#approach .approach-lede{font-size:clamp(15px,1.4vw,19px);line-height:1.7;max-width:460px;margin:45px 0 0 auto;color:#dbc9c3}
-#approach .approach-rule{padding:18px 0;border-top:1px solid rgba(255,240,225,.25);border-bottom:1px solid rgba(255,240,225,.25);color:#d4b8ad}
-#approach .approach-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0}
-#approach .approach-step{min-height:335px;display:flex;flex-direction:column;align-items:flex-start;padding:32px 32px 24px 0;border-right:1px solid rgba(255,240,225,.2);margin-right:32px;transition:background .35s ease}
-#approach .approach-step:last-child{border-right:0;margin-right:0}
-#approach .approach-step-number{width:100%;display:flex;justify-content:space-between;font-size:13px;letter-spacing:.1em;color:#d7a5a1}
-#approach .approach-step-number span{font-size:25px;transition:transform .35s ease}
-#approach .approach-step:hover .approach-step-number span{transform:translate(4px,-4px)}
-#approach .approach-step-body{margin-top:auto}
-#approach .approach-step h3{font-family:var(--serif),Georgia,serif;font-size:clamp(39px,4vw,65px);font-weight:400;letter-spacing:-.04em;margin:0 0 18px;color:#f8f0e8}
-#approach .approach-step p{font-size:14px;line-height:1.8;max-width:310px;color:#d2bfba;margin:0}
-#approach .approach-step-label{font-size:10px;letter-spacing:.2em;color:#c99591;margin-top:32px}
-#approach .approach-bottom{display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:end;padding-top:54px;border-top:1px solid rgba(255,240,225,.25);margin-top:32px}
-#approach .approach-quote{font-family:var(--serif),Georgia,serif;font-size:clamp(29px,3.8vw,56px);line-height:1.13;letter-spacing:-.035em;max-width:720px;margin:0}
-#approach .approach-quote em{color:#c99591}
-#approach .approach-bottom-side{display:flex;flex-direction:column;align-items:flex-start;gap:12px;margin-left:auto}
-#approach .approach-rating{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;color:#e6d8d2}
-#approach .approach-rating>span:first-child{color:#d7a5a1;letter-spacing:.08em}
-#approach .approach-rating strong{font-size:17px}
-#approach .approach-bottom-side a{font-size:12px;color:#f8f0e8;text-underline-offset:5px}
-#approach .approach-bottom-side small{font-size:10px;line-height:1.5;color:#bca6a1}
-@media(max-width:850px){#approach .approach-heading{grid-template-columns:1fr;gap:40px;padding:75px 0}#approach .approach-lede{margin:32px 0 0}#approach .approach-steps{grid-template-columns:1fr}#approach .approach-step{min-height:unset;margin:0;padding:28px 0 34px;border-right:0;border-bottom:1px solid rgba(255,240,225,.2)}#approach .approach-step-body{margin-top:25px}#approach .approach-step h3{margin-bottom:10px}#approach .approach-step-label{margin-top:18px}#approach .approach-bottom{grid-template-columns:1fr;gap:35px}#approach .approach-bottom-side{margin-left:0}}
-@media(max-width:480px){#approach .approach-shell{padding:28px 22px 56px}#approach .approach-topline span:last-child,#approach .approach-rule span:last-child{display:none}#approach h2{font-size:clamp(54px,14vw,80px)}#approach .approach-heading{padding:60px 0}#approach .approach-quote{font-size:34px}}
-@media(prefers-reduced-motion:reduce){#approach *,#approach *::before,#approach *::after{transition:none!important;animation:none!important}}
-
-
-.v11{--cream:#f8f4ee;--ink:#29241f;--red:#8d3f46;--rule:#d8cfc5;background:var(--cream);color:var(--ink);padding:clamp(62px,7vw,112px) clamp(20px,5vw,90px) 34px;isolation:isolate;overflow:hidden}.v11 *{box-sizing:border-box}.v11-shell{max-width:1600px;margin:0 auto}.v11 button{cursor:pointer}.v11-top,.v11-foot{display:flex;justify-content:space-between;gap:20px;font:600 10px/1.4 Arial,sans-serif;letter-spacing:.17em}.v11-top{border-bottom:1px solid var(--rule);padding-bottom:20px}.v11-heading{position:relative;padding:clamp(52px,6vw,90px) 0 clamp(55px,6vw,95px)}.v11-sup{font:600 10px Arial,sans-serif;letter-spacing:.2em;color:var(--red)}.v11-heading h2{font:400 clamp(75px,11vw,178px)/.84 Georgia,serif;letter-spacing:-.075em;margin:30px 0 0}.v11-heading h2 em{color:var(--red);font-weight:400}.v11-heading>p{position:absolute;right:1%;bottom:22%;max-width:210px;font:italic 22px/1.4 Georgia,serif;color:#736960;margin:0}.v11-stage{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:clamp(30px,6vw,110px);align-items:stretch}.v11-visual{min-height:690px;position:relative;overflow:hidden;background:#9b827b}.v11-visual-photo{position:absolute;inset:0;background-size:300% 200%!important;background-position:0 0;transition:opacity .28s,transform 1s;transform:scale(1.015)}.v11-visual:hover .v11-visual-photo{transform:scale(1.06)}.v11-visual-shade{position:absolute;inset:0;background:linear-gradient(180deg,#0005,transparent 24%,transparent 65%,#0008);pointer-events:none}.v11-visual-top,.v11-visual-bottom{position:absolute;left:25px;right:25px;display:flex;justify-content:space-between;gap:15px;color:white;font:600 9px/1.4 Arial,sans-serif;letter-spacing:.16em;z-index:2}.v11-visual-top{top:25px}.v11-visual-bottom{bottom:25px}.v11-photo-number{position:absolute;right:20px;bottom:52px;color:#fff8;font:400 125px/1 Georgia,serif;letter-spacing:-.08em;pointer-events:none}.v11-content{display:flex;flex-direction:column;padding:10px 0 0}.v11-content-top{display:flex;justify-content:space-between;gap:12px;padding:0 0 22px;border-bottom:1px solid var(--rule);font:600 10px Arial,sans-serif;letter-spacing:.16em}.v11-tab{width:100%;display:grid;grid-template-columns:38px 1fr 24px;gap:18px;align-items:start;text-align:left;border:0!important;border-bottom:1px solid var(--rule)!important;border-radius:0!important;background:transparent!important;color:var(--ink)!important;padding:27px 0!important;transition:padding-left .25s}.v11-tab:hover,.v11-tab.is-active{padding-left:9px!important}.v11-index{font:600 11px Arial,sans-serif;color:var(--red);padding-top:9px}.v11-tab-copy strong{display:block;font:400 clamp(30px,3.4vw,55px)/1.1 Georgia,serif;letter-spacing:-.05em}.v11-tab-copy small{display:block;max-height:0;overflow:hidden;opacity:0;font:13px/1.7 Arial,sans-serif;color:#74665f;transition:max-height .3s,opacity .3s,margin .3s}.v11-tab.is-active .v11-tab-copy small{max-height:70px;opacity:1;margin-top:13px}.v11-plus{font:400 24px Georgia,serif;color:var(--red)}.v11-detail{padding:40px 0;min-height:170px}.v11-detail-kicker{font:600 10px Arial,sans-serif;letter-spacing:.18em;color:var(--red)}.v11-detail p{font:16px/1.85 Arial,sans-serif;color:#645951;max-width:460px;margin:15px 0 0}.v11-enquire{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:20px;background:var(--red)!important;color:#fff!important;border:1px solid var(--red)!important;border-radius:0!important;padding:23px 26px!important;font:600 11px Arial,sans-serif!important;letter-spacing:.15em!important;text-align:left}.v11-enquire span:last-child{font-size:24px}.v11-enquire:hover{background:#6d2e36!important}.v11-foot{border-top:1px solid var(--rule);padding-top:22px;margin-top:72px;color:#776c62}
-@media(max-width:1000px){.v11-heading>p{position:static;margin-top:35px}.v11-stage{gap:30px}.v11-visual{min-height:600px}.v11-tab-copy strong{font-size:32px}}
-@media(max-width:720px){.v11-top span:nth-child(2),.v11-foot span:last-child{display:none}.v11-heading h2{font-size:clamp(65px,13vw,105px)}.v11-stage{grid-template-columns:1fr}.v11-visual{min-height:520px}.v11-content{padding-top:10px}.v11-detail{min-height:0}.v11-foot{margin-top:55px}}
-@media(max-width:400px){.v11-heading h2{font-size:62px}.v11-visual{min-height:430px}.v11-visual-bottom span:last-child{display:none}.v11-tab{grid-template-columns:25px 1fr 20px;gap:12px}.v11-tab-copy strong{font-size:30px}}
-@media(prefers-reduced-motion:reduce){.v11-visual-photo,.v11-tab,.v11-tab-copy small{transition:none!important}.v11-visual-photo{transform:none!important}}
-
-
-.header .brand-with-svg{display:inline-flex;align-items:center;flex:0 0 auto;line-height:1;max-width:180px;min-width:90px;overflow:visible}
-.header .lash-brand-svg{display:block;width:clamp(110px,12vw,170px);height:auto;max-height:100px;overflow:visible;filter:drop-shadow(0 2px 4px rgba(0,0,0,.18))}
-@media(max-width:680px){.header .brand-with-svg{max-width:115px;min-width:0}.header .lash-brand-svg{width:110px;max-height:78px}.header{gap:12px}}
-
-
-/* Editorial introduction: scoped rules, no global styles changed. */
-#intro.studio-intro{--intro-ink:#242b2e;--intro-accent:#77383b;--intro-line:#cfc5b7;background:#f7f3eb;color:var(--intro-ink);padding:clamp(48px,6vw,100px) clamp(22px,6vw,100px) clamp(50px,5vw,80px);overflow:clip;font-family:var(--sans)}
-#intro .intro-editorial{max-width:1500px;margin-inline:auto}
-#intro .intro-identity{position:static;display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 0 19px;border-bottom:1px solid var(--intro-line);background:none;color:inherit}
-#intro .intro-brand{font-size:12px;letter-spacing:.115em;text-transform:uppercase;font-weight:600}
-#intro .intro-location{display:flex;flex-wrap:wrap;justify-content:end;gap:6px 24px;color:#5f6261;font-size:13px}
-#intro .intro-composition{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(30px,6.4vw,100px);align-items:center;padding:clamp(32px,5vw,78px) 0}
-#intro .intro-art{min-width:0;margin:0;align-self:start}
-#intro .intro-frame{position:relative;aspect-ratio:4/4.75;max-height:650px;background:#d6c4b1;overflow:hidden;clip-path:inset(0)}
-#intro .intro-image{position:absolute;inset:-4% 0;background-size:cover;background-position:center 44%;transform:translateY(var(--intro-shift,0px)) scale(1.01)}
-#intro .intro-image-credit{display:block;margin-top:10px;font-size:11px;color:#64615c}
-#intro .intro-content{min-width:0;padding-bottom:20px}
-#intro h2{font-family:var(--serif);font-weight:400;font-size:clamp(60px,6.8vw,116px);line-height:1.04;letter-spacing:-.055em;margin:0;color:var(--intro-ink)}
-#intro h2 em{font-weight:400;color:var(--intro-accent)}
-#intro .intro-word-line{display:block;overflow:hidden;padding-bottom:.13em;margin-bottom:0}
-#intro .intro-word-line>span{display:block}
-#intro .intro-description{max-width:420px;margin-top:clamp(25px,4vw,50px);font-size:16px;line-height:1.75;color:#555957}
-#intro .intro-portfolio-link,#intro .intro-listing{display:inline-flex;align-items:center;gap:25px;text-decoration:none;color:var(--intro-accent);padding:8px 0;border-bottom:1px solid currentColor;font-size:13px;font-weight:600;min-height:44px}
-#intro .intro-portfolio-link{margin-top:23px}
-#intro .intro-arrow{position:relative;width:14px;height:14px;flex:none;transition:transform .3s ease}#intro .intro-arrow::before{content:"";position:absolute;right:1px;top:1px;width:8px;height:8px;border-top:1px solid currentColor;border-right:1px solid currentColor}#intro .intro-arrow::after{content:"";position:absolute;left:1px;bottom:1px;width:15px;height:1px;background:currentColor;transform:rotate(-45deg);transform-origin:left center}
-#intro .intro-portfolio-link:hover span,#intro .intro-listing:hover span{transform:translate(3px,-3px)}
-#intro .intro-reviews{display:grid;grid-template-columns:1fr 1fr auto;align-items:center;gap:25px;border-block:1px solid var(--intro-line);padding:23px 0}
-#intro .intro-review-score,#intro .intro-review-count{display:flex;align-items:center;gap:14px}
-#intro .intro-rating-value,#intro .intro-review-count strong{font-family:var(--sans);font-size:32px;font-weight:400;line-height:1;letter-spacing:-.04em;font-variant-numeric:lining-nums tabular-nums}
-#intro .intro-rating-label{display:flex;flex-direction:column;line-height:1.5}
-#intro .intro-rating-stars{font-size:14px;color:#986d39;letter-spacing:2px}
-#intro .intro-rating-label>span:last-child,#intro .intro-review-count>span{font-size:12px;color:#555957}
-#intro .intro-review-count{border-left:1px solid var(--intro-line);padding-left:25px}
-#intro .intro-review-note{font-size:11px;line-height:1.6;color:#66645f;margin-top:12px}
-#intro .intro-listing{justify-self:end;white-space:nowrap}
-#intro.intro-motion .intro-word-line>span{animation:none;transform:translateY(110%);transition:transform .95s cubic-bezier(.18,.82,.22,1)}
-#intro.intro-motion .intro-frame{clip-path:inset(0 0 100% 0);transition:clip-path 1.1s cubic-bezier(.18,.82,.22,1)}
-#intro.intro-motion .intro-description{opacity:0;transform:translateY(12px);transition:opacity .65s ease .35s,transform .65s ease .35s}
-#intro.intro-motion.intro-in-view .intro-word-line>span{transform:translateY(0)}
-#intro.intro-motion.intro-in-view .intro-word-line:nth-child(2)>span{transition-delay:.13s}
-#intro.intro-motion.intro-in-view .intro-frame{clip-path:inset(0)}
-#intro.intro-motion.intro-in-view .intro-description,#intro.intro-motion .intro-description:focus-within{opacity:1;transform:none}
-@media(max-width:950px){#intro .intro-composition{gap:32px}#intro h2{font-size:clamp(51px,6.8vw,80px)}#intro .intro-description{font-size:15px}}
-@media(max-width:700px){#intro .intro-identity{align-items:flex-start;gap:14px}#intro .intro-brand{font-size:11px;max-width:120px}#intro .intro-location{display:flex;flex-direction:column;text-align:right;gap:4px;font-size:11px}#intro .intro-composition{grid-template-columns:1fr;gap:28px;padding:34px 0}#intro .intro-content{grid-row:1;padding:0}#intro h2{font-size:clamp(48px,10.2vw,74px)}#intro .intro-description{margin-top:20px}#intro .intro-portfolio-link{margin-top:10px}#intro .intro-frame{aspect-ratio:5/4;max-height:430px}#intro .intro-image{background-position:center 39%}#intro .intro-reviews{grid-template-columns:1fr 1fr;gap:18px 12px;padding:18px 0}#intro .intro-review-score,#intro .intro-review-count{gap:9px}#intro .intro-review-count{padding-left:12px}#intro .intro-rating-value,#intro .intro-review-count strong{font-size:26px}#intro .intro-rating-stars{font-size:11px;letter-spacing:0}#intro .intro-rating-label>span:last-child,#intro .intro-review-count>span{font-size:11px}#intro .intro-listing{grid-column:1/-1;justify-self:start}}
-@media(prefers-reduced-motion:reduce){#intro .intro-word-line>span,#intro .intro-frame,#intro .intro-description,#intro .intro-image{opacity:1!important;transform:none!important;clip-path:none!important;transition:none!important}#intro a span{transition:none!important}}
-`;
+import SeoData from "./components/seo-data";
+import { useHomeMotion } from "./home-motion";
+import { portfolioLooks } from "./home-content";
+import "./home.css";
 
 export default function Home() {
-  const initialized = useRef(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  useHomeMotion(rootRef);
+
+  /* ═══════════════════════════════════════════════════════════════
+     ENQUIRY MODAL — same 2-step flow as the About page
+     ═══════════════════════════════════════════════════════════════ */
+  const [step, setStep] = useState(1);
+  const [minDate, setMinDate] = useState("");
+  const [summary, setSummary] = useState<[string, string][]>([]);
+  const [formMessage, setFormMessage] = useState("");
+  const enquiryDialogRef = useRef<HTMLDialogElement>(null);
+  const enquiryFormRef = useRef<HTMLFormElement>(null);
+
+  function today() {
+    const date = new Date();
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, "0"),
+      String(date.getDate()).padStart(2, "0"),
+    ].join("-");
+  }
+
+  function resetForm() {
+    enquiryFormRef.current?.reset();
+    setMinDate(today());
+    setStep(1);
+    setSummary([]);
+    setFormMessage("");
+  }
+
+  function openEnquiry(service?: string) {
+    const dialog = enquiryDialogRef.current;
+    if (!dialog || dialog.open) return; // guard against double-open
+    resetForm();
+    dialog.showModal();
+    if (service && enquiryFormRef.current) {
+      const select = enquiryFormRef.current.elements.namedItem(
+        "service"
+      ) as HTMLSelectElement | null;
+      if (select) select.value = service;
+    }
+    requestAnimationFrame(() => {
+      const first = enquiryFormRef.current?.elements.namedItem(
+        service ? "date" : "service"
+      ) as HTMLElement | null;
+      first?.focus();
+    });
+  }
+
+  function advance() {
+    const date = enquiryFormRef.current?.elements.namedItem(
+      "date"
+    ) as HTMLInputElement | null;
+    const currentDate = today();
+    if (date?.value && date.value < currentDate) {
+      setMinDate(currentDate);
+      setFormMessage(
+        "The event date must be today or later. Choose a new date."
+      );
+      date.focus();
+      return;
+    }
+    const fields = enquiryFormRef.current?.querySelectorAll<
+      HTMLInputElement | HTMLSelectElement
+    >('fieldset[data-step="1"] input, fieldset[data-step="1"] select');
+    if (fields && Array.from(fields).every((field) => field.reportValidity())) {
+      setFormMessage("");
+      setStep(2);
+    }
+  }
+
+  function submitEnquiry(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (step === 1) {
+      advance();
+      return;
+    }
+    if (step !== 2 || !enquiryFormRef.current?.reportValidity()) return;
+    const fields = enquiryFormRef.current.elements;
+    const get = (name: string) =>
+      (
+        fields.namedItem(name) as
+          | HTMLInputElement
+          | HTMLSelectElement
+          | null
+      )?.value ?? "";
+    const currentDate = today();
+    if (!get("date") || get("date") < currentDate) {
+      setMinDate(currentDate);
+      setFormMessage(
+        "The event date must be today or later. Choose a new date."
+      );
+      setStep(1);
+      return;
+    }
+    const party = fields.namedItem("party") as HTMLSelectElement | null;
+    setSummary([
+      ["Service", get("service")],
+      [
+        "Event date",
+        new Intl.DateTimeFormat("en-US", {
+          dateStyle: "medium",
+          timeZone: "UTC",
+        }).format(new Date(get("date") + "T00:00:00Z")),
+      ],
+      ["Location", get("venue").trim()],
+      ["Party size", party?.selectedOptions[0]?.text ?? get("party")],
+    ]);
+    setStep(3);
+  }
+
+  function handleBackdrop(event: MouseEvent<HTMLDialogElement>) {
+    if (event.target !== event.currentTarget) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    )
+      event.currentTarget.close();
+  }
+
+  /* Delegate clicks on [data-enquire] and [data-service] so every
+     existing button in the page works without changing markup. */
   useEffect(() => {
-    if (initialized.current) return;
-    initialized.current = true;
-    // Source V19 interaction and animation logic, including its original WebGL shader.
-    const $=(q,root=document)=>root.querySelector(q);
-    const $$=(q,root=document)=>[...root.querySelectorAll(q)];
-    let dragSuppress=false;
-    const filterButtons=$$('#portfolio [data-filter]'),items=$$('#gallery [data-look-id]'),lightbox=$('#lightbox');
-    const looks=[['Luminous bride','Bridal'],['Silk and light','Bridal'],['Modern statement','Editorial'],['Sunlit skin','Bridal'],['Behind the lens','Film & TV'],['Matter and pigment','Editorial']];
-    let visible=items.map(i=>Number(i.dataset.lookId)),selected=0;
-    filterButtons.forEach(btn=>btn.addEventListener('click',()=>{const f=btn.dataset.filter;filterButtons.forEach(b=>{const is=b===btn;b.classList.toggle('active',is);b.setAttribute('aria-pressed',String(is))});items.forEach(i=>{i.hidden=f!=='all'&&i.dataset.category!==f});visible=items.filter(i=>!i.hidden).map(i=>Number(i.dataset.lookId));document.querySelector('#gallery').scrollTo({left:0,behavior:'instant'});requestAnimationFrame(updateGallery);}));
-    function displayLook(id){selected=id;$('#lightbox-image').className='lightbox-image photo tile-'+id;$('#lightbox-title').textContent=looks[id][0];$('#lightbox-category').textContent=looks[id][1];$('#prev').disabled=visible.length<2;$('#next').disabled=visible.length<2;}
-    items.forEach(i=>i.addEventListener('click',()=>{if(dragSuppress)return;displayLook(Number(i.dataset.lookId));lightbox.showModal()}));
-    function moveLook(dir){if(visible.length<2)return;const next=(visible.indexOf(selected)+dir+visible.length)%visible.length;displayLook(visible[next]);}
-    $('#prev').addEventListener('click',()=>moveLook(-1));$('#next').addEventListener('click',()=>moveLook(1));
-    lightbox.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')moveLook(-1);if(e.key==='ArrowRight')moveLook(1);});
-    const dialog=$('#enquiry'),form=$('#enquiry-form'),confirm=$('#confirmation'),f1=$('fieldset[data-step="1"]'),f2=$('fieldset[data-step="2"]');
-    const localDate=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
-    form.elements.date.min=localDate();
-    function step(num){f1.hidden=num!==1;f2.hidden=num!==2;f1.disabled=num!==1;f2.disabled=num!==2;$('#step-progress').style.width=num===1?'50%':'100%';}
-    function resetForm(service=''){form.reset();form.elements.service.value=service;form.hidden=false;confirm.hidden=true;form.elements.date.min=localDate();step(1);}
-    function openEnquiry(service=''){resetForm(service);dialog.showModal();}
-    $$('[data-enquire]').forEach(b=>b.addEventListener('click',()=>openEnquiry()));
-    $$('[data-service]').forEach(b=>b.addEventListener('click',()=>openEnquiry(b.dataset.service)));
-    $('#continue').addEventListener('click',()=>{const controls=$$('input,select',f1);for(const field of controls){if(!field.reportValidity())return;}step(2);form.elements.name.focus();});
-    $('#back').addEventListener('click',()=>step(1));
-    form.addEventListener('submit',e=>{e.preventDefault();if(!f1.hidden){$('#continue').click();return;}for(const field of $$('input,textarea',f2)){if(!field.reportValidity())return;};const vals=[['Service',form.elements.service.value],['Event date',form.elements.date.value],['Location',form.elements.venue.value],['Party size',form.elements.party.value]];const summary=$('#summary');summary.replaceChildren();vals.forEach(([key,val])=>{const div=document.createElement('div'),dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=key;dd.textContent=val;div.append(dt,dd);summary.append(div);});form.hidden=true;confirm.hidden=false;$('#new-enquiry').focus();});
-    $('#new-enquiry').addEventListener('click',()=>resetForm());
-    $$('[data-close]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.close).close()));
-    [dialog,lightbox].forEach(d=>{d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();}})});
-    dialog.addEventListener('close',()=>resetForm());
-    
-    /* Motion director: only animate when user preferences and viewport support it. */
-    const reduce=matchMedia('(prefers-reduced-motion: reduce)');
-    const fine=matchMedia('(pointer:fine)');
-    if(!reduce.matches&&'IntersectionObserver' in window){document.documentElement.classList.add('motion');const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('seen');reveal.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px 50px 0px'});$$('[data-reveal]').forEach(el=>reveal.observe(el))}
-    const chapters=$$('.chapter'),storyPhoto=$('#story-photo'),storyNext=$('#story-next'),storyLabel=$('#story-label');
-    let storyId=0,storyVersion=0,scheduled=false;
-    function updateStory(){
-      const position=innerHeight*.57;
-      const current=chapters.reduce((best,el)=>Math.abs(el.getBoundingClientRect().top+el.offsetHeight*.5-position)<Math.abs(best.getBoundingClientRect().top+best.offsetHeight*.5-position)?el:best,chapters[0]);
-      const id=Number(current.dataset.look);if(id===storyId)return;storyId=id;storyLabel.textContent=current.dataset.name;
-      storyPhoto.setAttribute('aria-label','Illustrative '+current.dataset.name.toLowerCase()+' image');
-      if(reduce.matches){storyPhoto.className='story-image photo tile-'+id;return}
-      storyNext.className='story-image story-next photo tile-'+id;storyNext.style.opacity='1';const v=++storyVersion;
-      setTimeout(()=>{if(v!==storyVersion)return;storyPhoto.className='story-image photo tile-'+id;storyNext.style.transition='none';storyNext.style.opacity='0';requestAnimationFrame(()=>{storyNext.style.transition=''});},810);
+    const root = rootRef.current;
+    if (!root) return;
+    function handleClick(event: globalThis.MouseEvent) {
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      const serviceBtn = target.closest<HTMLElement>("[data-service]");
+      const enquireBtn = target.closest<HTMLElement>("[data-enquire]");
+      if (serviceBtn) {
+        openEnquiry(serviceBtn.getAttribute("data-service") || undefined);
+      } else if (enquireBtn) {
+        openEnquiry();
+      }
     }
-    addEventListener('scroll',()=>{if(!scheduled){scheduled=true;requestAnimationFrame(()=>{scheduled=false;if(innerWidth>700)updateStory()})}},{passive:true});
-    const gallery=$('#gallery'),prevGallery=$('#gallery-prev'),nextGallery=$('#gallery-next'),galleryBar=$('#gallery-progress');
-    function updateGallery(){const max=Math.max(0,gallery.scrollWidth-gallery.clientWidth),width=max>0?Math.max(.13,gallery.clientWidth/gallery.scrollWidth):1;galleryBar.style.width=(width*100)+'%';galleryBar.style.transform='translateX('+(max?gallery.scrollLeft/max*(1-width)/width*100:0)+'%)';prevGallery.disabled=gallery.scrollLeft<3;nextGallery.disabled=gallery.scrollLeft>=max-3}
-    function browseGallery(dir){
-      const cards=items.filter(i=>!i.hidden), max=Math.max(0,gallery.scrollWidth-gallery.clientWidth);
-      const padding=parseFloat(getComputedStyle(gallery).paddingLeft)||0;
-      const base=gallery.getBoundingClientRect().left+padding;
-      const positions=[...new Set([0,...cards.map(card=>Math.max(0,Math.min(max,Math.round(card.getBoundingClientRect().left-base+gallery.scrollLeft)))),max])].sort((a,b)=>a-b);
-      const current=gallery.scrollLeft;
-      const target=dir>0?positions.find(x=>x>current+5):positions.slice().reverse().find(x=>x<current-5);
-      gallery.scrollTo({left:target??(dir>0?max:0),behavior:reduce.matches?'instant':'smooth'});
-    }
-    prevGallery.addEventListener('click',()=>browseGallery(-1));nextGallery.addEventListener('click',()=>browseGallery(1));gallery.addEventListener('scroll',updateGallery,{passive:true});addEventListener('resize',updateGallery);updateGallery();
-    gallery.addEventListener('keydown',e=>{if(e.target!==gallery)return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();browseGallery(e.key==='ArrowLeft'?-1:1)}});
-    let drag=null;gallery.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;drag={start:e.clientX,scroll:gallery.scrollLeft,active:false,id:e.pointerId};dragSuppress=false});
-    gallery.addEventListener('pointermove',e=>{if(!drag)return;const delta=e.clientX-drag.start;if(Math.abs(delta)>8&&!drag.active){drag.active=true;dragSuppress=true;gallery.classList.add('dragging');gallery.setPointerCapture(e.pointerId)}if(drag.active){e.preventDefault();gallery.scrollLeft=drag.scroll-delta}});
-    function endDrag(){if(drag?.active){gallery.classList.remove('dragging');setTimeout(()=>{dragSuppress=false},0)}drag=null}
-    gallery.addEventListener('pointerup',endDrag);gallery.addEventListener('pointercancel',endDrag);gallery.addEventListener('lostpointercapture',endDrag);
-    if(!reduce.matches&&fine.matches){$$('.magnetic').forEach(el=>{el.addEventListener('pointermove',e=>{const r=el.getBoundingClientRect();el.style.translate=((e.clientX-r.left-r.width/2)*.14)+'px '+((e.clientY-r.top-r.height/2)*.14)+'px'});el.addEventListener('pointerleave',()=>{el.style.translate='0px 0px'})})}
-    
-    /* Selective WebGL portrait ripple. On devices without WebGL, the photograph is the fallback. */
-    (function heroShader(){
-      const canvas=$('#hero-shader'),hero=$('.hero');
-      if(reduce.matches||!fine.matches||innerWidth<800){canvas.dataset.status='static-preferred';return;}
-      const fallback=$('.hero-fallback');hero.addEventListener('pointermove',e=>{if(canvas.classList.contains('ready'))return;const r=hero.getBoundingClientRect();fallback.style.translate=((e.clientX-r.left-r.width/2)*.012)+'px '+((e.clientY-r.top-r.height/2)*.012)+'px';});hero.addEventListener('pointerleave',()=>{fallback.style.translate='0px 0px'});
-      let gl;try{gl=canvas.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power'})}catch{}
-      if(!gl){canvas.dataset.status='webgl-unavailable';return;}
-      const vertex='attribute vec2 p; varying vec2 uv; void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}';
-      const fragment='precision mediump float; varying vec2 uv; uniform sampler2D tex0; uniform vec2 resolution; uniform vec2 pointer; uniform float aspect; uniform float strength; uniform float seconds; void main(){vec2 p=uv; float ratio=resolution.x/resolution.y; vec2 scale=vec2(min(ratio/aspect,1.),min(aspect/ratio,1.)); vec2 delta=p-pointer; float d=length(delta*vec2(ratio,1.)); float wave=sin(d*23.-seconds*2.5)*exp(-d*5.5); p+=delta*wave*strength*.17; p=(p-.5)*scale+.5; gl_FragColor=texture2D(tex0,p);}';
-      function compile(type,src){const sh=gl.createShader(type);gl.shaderSource(sh,src);gl.compileShader(sh);if(!gl.getShaderParameter(sh,gl.COMPILE_STATUS)){gl.deleteShader(sh);return null}return sh}
-      const vs=compile(gl.VERTEX_SHADER,vertex),fs=compile(gl.FRAGMENT_SHADER,fragment);if(!vs||!fs){canvas.dataset.status='shader-compile-fallback';return;}
-      const program=gl.createProgram();gl.attachShader(program,vs);gl.attachShader(program,fs);gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS)){canvas.dataset.status='shader-link-fallback';return;}gl.useProgram(program);
-      const buffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,-1,1,1,-1,1,1]),gl.STATIC_DRAW);const pos=gl.getAttribLocation(program,'p');gl.enableVertexAttribArray(pos);gl.vertexAttribPointer(pos,2,gl.FLOAT,false,0,0);
-      const uniforms={};['tex0','resolution','pointer','aspect','strength','seconds'].forEach(n=>uniforms[n]=gl.getUniformLocation(program,n));const pic=new Image();
-      const mouse=[.7,.5],started=performance.now();
-      let target=[.7,.5],active=0,goal=0,frame=0,loaded=false,visible=true;
-      function size(){const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.35);canvas.width=Math.max(1,Math.round(r.width*dpr));canvas.height=Math.max(1,Math.round(r.height*dpr));gl.viewport(0,0,canvas.width,canvas.height);gl.uniform2f(uniforms.resolution,canvas.width,canvas.height)}
-      function render(t){frame=0;if(!loaded||!visible||document.hidden)return;mouse[0]+=(target[0]-mouse[0])*.085;mouse[1]+=(target[1]-mouse[1])*.085;active+=(goal-active)*.065;gl.uniform2f(uniforms.pointer,...mouse);gl.uniform1f(uniforms.strength,active);gl.uniform1f(uniforms.seconds,(t-started)/1000);gl.drawArrays(gl.TRIANGLES,0,6);if(goal>0||active>.004||Math.abs(mouse[0]-target[0])>.003||Math.abs(mouse[1]-target[1])>.003)frame=requestAnimationFrame(render)}
-      function request(){if(!frame&&loaded&&visible&&!document.hidden)frame=requestAnimationFrame(render)}
-      pic.onload=()=>{const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,pic);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.uniform1i(uniforms.tex0,0);gl.uniform1f(uniforms.aspect,pic.width/pic.height);size();loaded=true;request();canvas.classList.add('ready');canvas.dataset.status='webgl-ready'};pic.onerror=()=>{canvas.dataset.status='image-fallback'};pic.src='/assets/campaign.jpg';
-      hero.addEventListener('pointermove',e=>{const r=hero.getBoundingClientRect();target=[(e.clientX-r.left)/r.width,1-(e.clientY-r.top)/r.height];goal=.38;request()});hero.addEventListener('pointerleave',()=>{goal=0;request()});addEventListener('resize',()=>{size();request()});document.addEventListener('visibilitychange',request);
-      if('IntersectionObserver'in window)new IntersectionObserver(entries=>{visible=entries[0].isIntersecting;if(!visible){goal=0;active=0}else request()}).observe(hero);
-      canvas.addEventListener('webglcontextlost',()=>{loaded=false;canvas.classList.remove('ready');if(frame)cancelAnimationFrame(frame)});
-    })();
-    
-    (()=>{const root=document.getElementById('approach');if(!root)return;const steps=[{title:'ACT I / DISCOVER',description:'We take time to understand your occasion, your inspiration, your skin, and the feeling you want to carry into the room.',image:'tile-0',caption:'01 / THE CONVERSATION'},{title:'ACT II / CREATE',description:'From skin preparation to the final shade, every detail is thoughtfully selected to complement you — never to disguise you.',image:'tile-1',caption:'02 / THE ARTISTRY'},{title:'ACT III / CELEBRATE',description:'The result is a look you can move, laugh and celebrate in — confident in person and beautiful in photographs.',image:'tile-2',caption:'03 / THE MOMENT'}];const buttons=[...root.querySelectorAll('[data-v11-step]')];const photo=root.querySelector('#v11-photo');buttons.forEach(btn=>btn.addEventListener('click',()=>{const i=Number(btn.dataset.v11Step);buttons.forEach((b,j)=>{b.classList.toggle('is-active',i===j);b.setAttribute('aria-pressed',String(i===j));b.querySelector('.v11-plus').textContent=i===j?'−':'+'});photo.classList.remove('tile-0','tile-1','tile-2');photo.classList.add(steps[i].image);root.querySelector('#v11-photo-caption').textContent=steps[i].caption;root.querySelector('#v11-photo-number').textContent=String(i+1).padStart(2,'0');root.querySelector('#v11-detail-kicker').textContent=steps[i].title;root.querySelector('#v11-detail-text').textContent=steps[i].description;}));})();
-    
-    (()=>{const section=document.querySelector('#intro.studio-intro');if(!section||!('IntersectionObserver'in window))return;
-    const motion=matchMedia('(prefers-reduced-motion: reduce)');if(motion.matches)return;
-    const frame=section.querySelector('.intro-frame');
-    section.classList.add('intro-motion');
-    let active=false,raf=0;
-    const update=()=>{raf=0;if(!active||motion.matches)return;const r=frame.getBoundingClientRect();const p=Math.max(-1,Math.min(1,(r.top+r.height/2-innerHeight/2)/innerHeight));frame.style.setProperty('--intro-shift',(p*-24).toFixed(2)+'px');};
-    const schedule=()=>{if(active&&!raf)raf=requestAnimationFrame(update);};
-    const observer=new IntersectionObserver(entries=>{active=entries[0].isIntersecting;if(active){section.classList.add('intro-in-view');schedule();}},{threshold:0});
-    observer.observe(section);
-    addEventListener('scroll',schedule,{passive:true});addEventListener('resize',schedule,{passive:true});
-    section.addEventListener('focusin',()=>section.classList.add('intro-in-view'));
-    motion.addEventListener?.('change',e=>{if(e.matches){section.classList.remove('intro-motion');frame.style.removeProperty('--intro-shift');observer.disconnect();active=false;}});
-    })();
+    root.addEventListener("click", handleClick);
+    return () => root.removeEventListener("click", handleClick);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  return <>
-    <style dangerouslySetInnerHTML={{ __html: exactV19CSS }} />
 
-<a className={"skip"} href={"#main"}>{"Skip to content"}</a>
+  /* Focus the right field on step change */
+  useEffect(() => {
+    if (!enquiryDialogRef.current?.open) return;
+    enquiryDialogRef.current.scrollTop = 0;
+    if (step === 1)
+      (
+        enquiryFormRef.current?.elements.namedItem(
+          formMessage ? "date" : "service"
+        ) as HTMLElement | null
+      )?.focus();
+    if (step === 2)
+      (
+        enquiryFormRef.current?.elements.namedItem(
+          "name"
+        ) as HTMLInputElement | null
+      )?.focus();
+    if (step === 3)
+      rootRef.current
+        ?.querySelector<HTMLElement>("#confirmation-title")
+        ?.focus();
+  }, [step, formMessage]);
 
-<Header />
+  return (
+    <div ref={rootRef} className="home-page">
+      <SeoData path="/" />
+      <a className="skip" href="#main">
+        {"Skip to content"}
+      </a>
+      <Header />
+      <main id="main">
+        <section className="hero" aria-labelledby="hero-title">
+          <div className="hero-media">
+            <div className="hero-fallback"></div>
+            <canvas id="hero-shader" aria-hidden="true"></canvas>
+            <div className="shade"></div>
+          </div>
+          <div className="hero-content">
+            <h1 id="hero-title">
+              <span className="mask-line">
+                <span>{"Beauty in"}</span>
+              </span>
+              <span className="mask-line line-two">
+                <span>
+                  <em>{"motion."}</em>
+                </span>
+              </span>
+            </h1>
+            <div className="hero-sub">
+              <p>
+                {"Makeup for weddings, editorial shoots and the screen."}
+                <br />
+                {"Based in Aledo, serving Dallas–Fort Worth."}
+              </p>
+              <div className="hero-actions">
+                <button className="studio-cta magnetic" data-enquire="">
+                  {"Request availability"}
+                </button>
+                <a className="hero-work" href="#portfolio">
+                  {"Explore the portfolio"}
+                </a>
+              </div>
+            </div>
+          </div>
+          <div className="hero-bottom">
+            <a href="#artistry" className="scroll-cue">
+              <span className="scroll-line"></span>
+              {" Discover our services"}
+            </a>
+            <span className="hero-credit">
+              {"Original illustrative campaign image"}
+              <br />
+              {"Independent concept · Not an official website"}
+            </span>
+          </div>
+        </section>
 
-<main id={"main"}><section className={"hero"} aria-labelledby={"hero-title"}><div className={"hero-media"}><div className={"hero-fallback"}></div><canvas id={"hero-shader"} aria-hidden={"true"}></canvas><div className={"shade"}></div></div><div className={"hero-content"}><h1 id={"hero-title"}><span className={"mask-line"}><span>{"Beauty in"}</span></span><span className={"mask-line line-two"}><span><em>{"motion."}</em></span></span></h1><div className={"hero-sub"}><p>{"Makeup for weddings, editorial shoots and the screen."}<br />{"Based in Aledo, serving Dallas–Fort Worth."}</p><div className={"hero-actions"}><button className={"studio-cta magnetic"} data-enquire={""}>{"Request availability"}</button><a className={"hero-work"} href={"#portfolio"}>{"Explore the portfolio"}</a></div></div></div><div className={"hero-bottom"}><a href={"#artistry"} className={"scroll-cue"}><span className={"scroll-line"}></span>{" Discover our services"}</a><span className={"hero-credit"}>{"Original illustrative campaign image"}<br />{"Independent concept · Not an official website"}</span></div></section><section id={"intro"} className={"studio-intro"} aria-labelledby={"studio-intro-title"}><div className={"intro-editorial mx-auto max-w-[1600px]"}><header className={"intro-identity"}><span className={"intro-brand"}>{"Lash Makeup Studios"}</span><div className={"intro-location"}><span>{"Dallas–Fort Worth"}</span><span>{"Bridal · Editorial · Film"}</span></div></header><div className={"intro-composition"}><div className={"intro-art"}><div className={"intro-frame"}><div className={"intro-image photo tile-3"} role={"img"} aria-label={"Illustrative bridal makeup portrait"}></div></div><span className={"intro-image-credit"}>{"Illustrative concept photography"}</span></div><div className={"intro-content"}><h2 id={"studio-intro-title"} aria-label={"Makeup that looks like you."}><span className={"intro-word-line"}><span>{"Makeup that"}</span></span><span className={"intro-word-line"}><span>{"looks like "}<em>{"you."}</em></span></span></h2><div className={"intro-description"}><p>{"From a soft bridal look to a statement editorial, the inspiration starts with your features, your style and the occasion."}</p><a className={"intro-portfolio-link"} href={"#portfolio"}>{"Explore our work "}<span className={"intro-arrow"} aria-hidden={"true"}></span></a></div></div></div><div className={"intro-reviews"}><div className={"intro-review-score"}><span className={"intro-rating-value"}>{"5.0"}</span><span className={"intro-rating-label"}><span className={"intro-rating-stars"} aria-label={"Five out of five stars"}>{"★★★★★"}</span><span>{"Google rating"}</span></span></div><div className={"intro-review-count"}><strong>{"394"}</strong><span>{"public reviews"}</span></div><a className={"intro-listing"} href={"https://www.google.com/maps/search/?api=1&query=Lash+Makeup+122+John+St+Aledo+TX"} target={"_blank"} rel={"noopener noreferrer"}>{"View listing "}<span className={"intro-arrow"} aria-hidden={"true"}></span></a></div><p className={"intro-review-note"}>{"Public listing figures observed Dec 22, 2026; confirm before official launch."}</p></div></section><section className={"artistry"} id={"artistry"}><div className={"art-sticky"}><div className={"story-image tile-0 photo"} id={"story-photo"} role={"img"} aria-label={"Illustrative bridal makeup portrait"}></div><div className={"story-image story-next photo"} id={"story-next"}></div><div className={"story-overlay"}><span>{"CONCEPT IMAGERY"}</span><span id={"story-label"}>{"Bridal beauty"}</span></div></div><div className={"art-chapters"}><article className={"chapter"} data-look={"0"} data-name={"Bridal beauty"} data-service-name={"Bridal makeup"}><h2 data-reveal={""}>{"Bridal makeup"}</h2><p>{"A considered look for your wedding day, with bridal trials and wedding-party enquiries discussed individually."}</p><button data-service={"Bridal makeup"} className={"text-link"}>{"Ask about bridal makeup"}</button></article><article className={"chapter"} data-look={"2"} data-name={"Editorial & commercial"} data-service-name={"Editorial / commercial"}><h2 data-reveal={""}>{"Editorial &"}<br />{"commercial"}</h2><p>{"Makeup for photo shoots, editorials and brand campaigns, tailored to the creative direction."}</p><button data-service={"Editorial / commercial"} className={"text-link"}>{"Discuss a project"}</button></article><article className={"chapter"} data-look={"4"} data-name={"Film & television"} data-service-name={"Film / television"}><h2 data-reveal={""}>{"Film & television"}</h2><p>{"Professional makeup for film and television productions. Discuss your brief, shoot dates and requirements."}</p><button data-service={"Film / television"} className={"text-link"}>{"Discuss a production"}</button></article></div></section><section id={"portfolio"} aria-labelledby={"lookbook-title"} className={"relative overflow-hidden bg-[#f7f3eb] py-16 text-[#292522] md:py-28 [font-family:var(--sans)]"}><div className={"mx-auto max-w-[1600px] px-6 md:px-16"}><div className={"grid items-end gap-7 pb-9 lg:grid-cols-[1.5fr_1fr] lg:gap-12 lg:pb-14"}><h2 id={"lookbook-title"} className={"[font-family:var(--serif)] text-[clamp(70px,11vw,168px)] leading-[0.86] font-normal tracking-[-0.065em]"}>{"\n        The "}<em className={"block font-normal text-[#77383b]"}>{"lookbook."}</em></h2><div className={"max-w-[360px] lg:justify-self-end lg:pb-2"}><p className={"[font-family:var(--serif)] text-3xl leading-tight md:text-4xl"}>{"A closer look at the art of makeup."}</p><p className={"mt-4 text-sm leading-relaxed text-[#716760] md:text-base"}>{"Explore bridal, editorial and on-set looks."}</p><p className={"mt-3 text-xs leading-relaxed text-[#716760]"}>{"Illustrative concept imagery, not actual client work."}</p></div></div><div className={"flex flex-wrap items-center justify-between gap-4 border-y border-[#292522]/20 py-3"}><div className={"flex flex-wrap items-center gap-x-6 gap-y-1 md:gap-x-10"} role={"group"} aria-label={"Filter portfolio"}><button type={"button"} data-filter={"all"} aria-pressed={"true"} className={"min-h-11 border-0 border-b border-solid border-transparent bg-transparent px-0 py-2 text-sm font-medium text-[#716760] transition-colors hover:text-[#77383b] aria-pressed:border-[#77383b] aria-pressed:text-[#77383b]"}>{"All"}</button><button type={"button"} data-filter={"bridal"} aria-pressed={"false"} className={"min-h-11 border-0 border-b border-solid border-transparent bg-transparent px-0 py-2 text-sm font-medium text-[#716760] transition-colors hover:text-[#77383b] aria-pressed:border-[#77383b] aria-pressed:text-[#77383b]"}>{"Bridal"}</button><button type={"button"} data-filter={"editorial"} aria-pressed={"false"} className={"min-h-11 border-0 border-b border-solid border-transparent bg-transparent px-0 py-2 text-sm font-medium text-[#716760] transition-colors hover:text-[#77383b] aria-pressed:border-[#77383b] aria-pressed:text-[#77383b]"}>{"Editorial"}</button><button type={"button"} data-filter={"film"} aria-pressed={"false"} className={"min-h-11 border-0 border-b border-solid border-transparent bg-transparent px-0 py-2 text-sm font-medium text-[#716760] transition-colors hover:text-[#77383b] aria-pressed:border-[#77383b] aria-pressed:text-[#77383b]"}>{"Film & TV"}</button></div><span className={"hidden text-xs text-[#716760] md:inline"}>{"Drag to explore"}</span></div></div><div id={"gallery"} tabIndex={"0"} aria-label={"Scrollable makeup portfolio"} className={"mt-8 flex snap-x snap-mandatory items-start gap-5 overflow-x-auto px-6 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [scroll-padding-inline:1.5rem] md:mt-12 md:gap-9 md:px-16 md:[scroll-padding-inline:4rem] cursor-grab [&.dragging]:cursor-grabbing [&.dragging]:snap-none [&.dragging]:select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#77383b]"}><button type={"button"} data-look-id={"0"} data-category={"bridal"} aria-label={"View Luminous bride"} className={"group relative shrink-0 grow-0 snap-start border-0 bg-transparent p-0 text-left text-[#292522] w-[76vw] md:w-[min(30vw,420px)] mt-0 [&[hidden]]:hidden"}><span className={"relative block overflow-hidden bg-[#e5dcd0] aspect-[3/4]"}><img src={"/assets/v19-05.jpg"} alt={"Illustrative makeup concept: Luminous bride"} loading={"lazy"} decoding={"async"} draggable={"false"} className={"absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transition-none motion-reduce:transform-none"} /><span aria-hidden={"true"} className={"absolute bottom-4 right-4 grid size-11 place-items-center rounded-full bg-[#f7f3eb] text-xl text-[#77383b] transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none"}>{"↗"}</span></span><span className={"block border-b border-[#292522]/20 py-4 md:py-5"}><span className={"block [font-family:var(--serif)] text-[clamp(26px,2.7vw,38px)] leading-none font-normal"}>{"Luminous bride"}</span><span className={"mt-2 block text-xs tracking-wide text-[#716760]"}>{"Bridal"}</span></span></button><button type={"button"} data-look-id={"1"} data-category={"bridal"} aria-label={"View Silk and light"} className={"group relative shrink-0 grow-0 snap-start border-0 bg-transparent p-0 text-left text-[#292522] w-[64vw] md:w-[min(23vw,325px)] mt-10 md:mt-20 [&[hidden]]:hidden"}><span className={"relative block overflow-hidden bg-[#e5dcd0] aspect-[4/5]"}><img src={"/assets/v19-06.jpg"} alt={"Illustrative makeup concept: Silk and light"} loading={"lazy"} decoding={"async"} draggable={"false"} className={"absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transition-none motion-reduce:transform-none"} /><span aria-hidden={"true"} className={"absolute bottom-4 right-4 grid size-11 place-items-center rounded-full bg-[#f7f3eb] text-xl text-[#77383b] transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none"}>{"↗"}</span></span><span className={"block border-b border-[#292522]/20 py-4 md:py-5"}><span className={"block [font-family:var(--serif)] text-[clamp(26px,2.7vw,38px)] leading-none font-normal"}>{"Silk and light"}</span><span className={"mt-2 block text-xs tracking-wide text-[#716760]"}>{"Bridal"}</span></span></button><button type={"button"} data-look-id={"2"} data-category={"editorial"} aria-label={"View Modern statement"} className={"group relative shrink-0 grow-0 snap-start border-0 bg-transparent p-0 text-left text-[#292522] w-[78vw] md:w-[min(34vw,480px)] mt-3 [&[hidden]]:hidden"}><span className={"relative block overflow-hidden bg-[#e5dcd0] aspect-[4/5]"}><img src={"/assets/v19-07.jpg"} alt={"Illustrative makeup concept: Modern statement"} loading={"lazy"} decoding={"async"} draggable={"false"} className={"absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transition-none motion-reduce:transform-none"} /><span aria-hidden={"true"} className={"absolute bottom-4 right-4 grid size-11 place-items-center rounded-full bg-[#f7f3eb] text-xl text-[#77383b] transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none"}>{"↗"}</span></span><span className={"block border-b border-[#292522]/20 py-4 md:py-5"}><span className={"block [font-family:var(--serif)] text-[clamp(26px,2.7vw,38px)] leading-none font-normal"}>{"Modern statement"}</span><span className={"mt-2 block text-xs tracking-wide text-[#716760]"}>{"Editorial"}</span></span></button><button type={"button"} data-look-id={"3"} data-category={"bridal"} aria-label={"View Sunlit skin"} className={"group relative shrink-0 grow-0 snap-start border-0 bg-transparent p-0 text-left text-[#292522] w-[70vw] md:w-[min(25vw,350px)] mt-10 md:mt-24 [&[hidden]]:hidden"}><span className={"relative block overflow-hidden bg-[#e5dcd0] aspect-[3/4]"}><img src={"/assets/v19-08.jpg"} alt={"Illustrative makeup concept: Sunlit skin"} loading={"lazy"} decoding={"async"} draggable={"false"} className={"absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transition-none motion-reduce:transform-none"} /><span aria-hidden={"true"} className={"absolute bottom-4 right-4 grid size-11 place-items-center rounded-full bg-[#f7f3eb] text-xl text-[#77383b] transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none"}>{"↗"}</span></span><span className={"block border-b border-[#292522]/20 py-4 md:py-5"}><span className={"block [font-family:var(--serif)] text-[clamp(26px,2.7vw,38px)] leading-none font-normal"}>{"Sunlit skin"}</span><span className={"mt-2 block text-xs tracking-wide text-[#716760]"}>{"Bridal"}</span></span></button><button type={"button"} data-look-id={"4"} data-category={"film"} aria-label={"View Behind the lens"} className={"group relative shrink-0 grow-0 snap-start border-0 bg-transparent p-0 text-left text-[#292522] w-[76vw] md:w-[min(30vw,420px)] mt-0 [&[hidden]]:hidden"}><span className={"relative block overflow-hidden bg-[#e5dcd0] aspect-[3/4]"}><img src={"/assets/v19-09.jpg"} alt={"Illustrative makeup concept: Behind the lens"} loading={"lazy"} decoding={"async"} draggable={"false"} className={"absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transition-none motion-reduce:transform-none"} /><span aria-hidden={"true"} className={"absolute bottom-4 right-4 grid size-11 place-items-center rounded-full bg-[#f7f3eb] text-xl text-[#77383b] transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none"}>{"↗"}</span></span><span className={"block border-b border-[#292522]/20 py-4 md:py-5"}><span className={"block [font-family:var(--serif)] text-[clamp(26px,2.7vw,38px)] leading-none font-normal"}>{"Behind the lens"}</span><span className={"mt-2 block text-xs tracking-wide text-[#716760]"}>{"Film & TV"}</span></span></button><button type={"button"} data-look-id={"5"} data-category={"editorial"} aria-label={"View Matter and pigment"} className={"group relative shrink-0 grow-0 snap-start border-0 bg-transparent p-0 text-left text-[#292522] w-[66vw] md:w-[min(24vw,340px)] mt-8 md:mt-16 [&[hidden]]:hidden"}><span className={"relative block overflow-hidden bg-[#e5dcd0] aspect-[4/5]"}><img src={"/assets/v19-10.jpg"} alt={"Illustrative makeup concept: Matter and pigment"} loading={"lazy"} decoding={"async"} draggable={"false"} className={"absolute inset-0 size-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transition-none motion-reduce:transform-none"} /><span aria-hidden={"true"} className={"absolute bottom-4 right-4 grid size-11 place-items-center rounded-full bg-[#f7f3eb] text-xl text-[#77383b] transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none"}>{"↗"}</span></span><span className={"block border-b border-[#292522]/20 py-4 md:py-5"}><span className={"block [font-family:var(--serif)] text-[clamp(26px,2.7vw,38px)] leading-none font-normal"}>{"Matter and pigment"}</span><span className={"mt-2 block text-xs tracking-wide text-[#716760]"}>{"Editorial"}</span></span></button></div><div className={"mx-auto max-w-[1600px] px-6 md:px-16"}><div className={"mt-5 flex items-center gap-6 md:gap-10"}><div className={"relative h-0.5 flex-1 overflow-hidden bg-[#292522]/15"} aria-hidden={"true"}><span id={"gallery-progress"} className={"absolute left-0 top-0 h-full w-1/4 bg-[#77383b]"}></span></div><div className={"flex gap-3"}><button id={"gallery-prev"} type={"button"} aria-label={"Previous looks"} className={"grid size-12 place-items-center rounded-full border border-solid border-[#292522]/30 bg-transparent p-0 text-xl text-[#77383b] transition-colors hover:border-[#77383b] hover:bg-[#77383b] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"}>{"←"}</button><button id={"gallery-next"} type={"button"} aria-label={"Next looks"} className={"grid size-12 place-items-center rounded-full border border-solid border-[#292522]/30 bg-transparent p-0 text-xl text-[#77383b] transition-colors hover:border-[#77383b] hover:bg-[#77383b] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"}>{"→"}</button></div></div><div className={"mt-12 flex flex-col items-start justify-between gap-6 border-t border-[#292522]/20 pt-8 md:mt-16 md:flex-row md:items-center"}><p className={"[font-family:var(--serif)] text-4xl leading-none md:text-5xl"}>{"Your day. "}<em className={"text-[#77383b]"}>{"Your look."}</em></p><button type={"button"} data-service={"Bridal makeup"} className={"group inline-flex min-h-11 items-center gap-8 border-0 border-b border-solid border-[#77383b] bg-transparent px-0 py-2 text-sm font-medium text-[#77383b]"}>{"Discuss your bridal look "}<span aria-hidden={"true"} className={"text-xl transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 motion-reduce:transition-none"}>{"↗"}</span></button></div></div></section><section className={"about"} id={"about"}><div className={"about-visual"}><div className={"about-img photo tile-4"} role={"img"} aria-label={"Illustrative behind the scenes makeup artistry"}></div><div className={"detail-img photo tile-5"}></div><span className={"image-note"}>{"Illustrative behind-the-scenes imagery"}</span></div><div className={"about-copy"}><div className={"eyebrow"}>{"ABOUT"}</div><h2 data-reveal={""}>{"Meet Sammie"}</h2><p>{"Sammie Peterson is a professional makeup artist working across bridal, editorial, commercial and television, with over 15 years of experience reported in public vendor profiles."}</p><p>{"Based in Dallas–Fort Worth, Texas."}</p><a className={"text-link"} href={"https://www.theknot.com/marketplace/lash-makeup-fort-worth-tx-2076178"} target={"_blank"} rel={"noopener noreferrer"}>{"Discover the artist's public profile"}</a></div></section><section className={"faq"} id={"faq"}><div><h2>{"Before you book"}</h2></div><div className={"faq-list"}><details><summary>{"Can I request a bridal trial?"}<span>{"+"}</span></summary><p>{"Bridal trials are described in the wedding vendor listing. Confirm availability and arrangements with the artist."}</p></details><details><summary>{"Do you travel to my venue?"}<span>{"+"}</span></summary><p>{"The studio is listed in the DFW area, and public profiles describe travel services. Share your venue to discuss details."}</p></details><details><summary>{"How can I get a quote?"}<span>{"+"}</span></summary><p>{"Share your event date, location and service requirements. Actual pricing and booking terms need the artist's confirmation."}</p></details><details><summary>{"Does this site reserve a date?"}<span>{"+"}</span></summary><p>{"No. This independent concept uses a local demonstration form. No data is sent, no payment is taken, and no booking is confirmed."}</p></details></div></section><section className={"contact"} id={"contact"}><div className={"contact-pic photo tile-1"} role={"img"} aria-label={"Illustrative bridal concept image"}></div><div className={"contact-copy"}><h2 data-reveal={""}>{"Let’s plan"}<br />{"your look."}</h2><p>{"Tell us your date, venue and makeup requirements."}</p><button className={"studio-cta magnetic"} data-enquire={""}>{"Request availability"}</button><span className={"contact-note"}>{"Demo enquiry · No booking is made"}</span></div></section></main>
-<Footer />
+        <section
+          id="intro"
+          className="studio-intro"
+          aria-labelledby="studio-intro-title"
+        >
+          <div className="intro-editorial mx-auto max-w-[1600px]">
+            <header className="intro-identity">
+              <span className="intro-brand">{"Lash Makeup Studios"}</span>
+              <div className="intro-location">
+                <span>{"Dallas–Fort Worth"}</span>
+                <span>{"Bridal · Editorial · Film"}</span>
+              </div>
+            </header>
+            <div className="intro-composition">
+              <div className="intro-art">
+                <div className="intro-frame">
+                  <div
+                    className="intro-image photo tile-3"
+                    role="img"
+                    aria-label="Illustrative bridal makeup portrait"
+                  ></div>
+                </div>
+                <span className="intro-image-credit">
+                  {"Illustrative concept photography"}
+                </span>
+              </div>
+              <div className="intro-content">
+                <h2
+                  id="studio-intro-title"
+                  aria-label="Makeup that looks like you."
+                >
+                  <span className="intro-word-line">
+                    <span>{"Makeup that"}</span>
+                  </span>
+                  <span className="intro-word-line">
+                    <span>
+                      {"looks like "}
+                      <em>{"you."}</em>
+                    </span>
+                  </span>
+                </h2>
+                <div className="intro-description">
+                  <p>
+                    {
+                      "From a soft bridal look to a statement editorial, the inspiration starts with your features, your style and the occasion."
+                    }
+                  </p>
+                  <a className="intro-portfolio-link" href="#portfolio">
+                    {"Explore our work "}
+                    <span className="intro-arrow" aria-hidden="true"></span>
+                  </a>
+                </div>
+              </div>
+            </div>
+            <div className="intro-reviews">
+              <div className="intro-review-score">
+                <span className="intro-rating-value">{"5.0"}</span>
+                <span className="intro-rating-label">
+                  <span
+                    className="intro-rating-stars"
+                    aria-label="Five out of five stars"
+                  >
+                    {"★★★★★"}
+                  </span>
+                  <span>{"Google rating"}</span>
+                </span>
+              </div>
+              <div className="intro-review-count">
+                <strong>{"394"}</strong>
+                <span>{"public reviews"}</span>
+              </div>
+              <a
+                className="intro-listing"
+                href={
+                  "https://www.google.com/maps/search/?api=1&query=Lash+Makeup+122+John+St+Aledo+TX"
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {"View listing "}
+                <span className="intro-arrow" aria-hidden="true"></span>
+              </a>
+            </div>
+            <p className="intro-review-note">
+              {
+                "Public listing figures observed Dec 22, 2026; confirm before official launch."
+              }
+            </p>
+          </div>
+        </section>
 
-<dialog id={"lightbox"} className={"lightbox"} aria-labelledby={"lightbox-title"}><button className={"close"} data-close={"lightbox"} aria-label={"Close portfolio view"}>{"×"}</button><div className={"lightbox-image photo tile-0"} id={"lightbox-image"}></div><div className={"lightbox-info"}><button id={"prev"} className={"round"} aria-label={"Previous look"}>{"‹"}</button><div><div className={"eyebrow"} id={"lightbox-category"}></div><h3 id={"lightbox-title"}></h3><small>{"Illustrative concept image"}</small></div><button id={"next"} className={"round"} aria-label={"Next look"}>{"›"}</button></div></dialog>
+        <section className="artistry" id="artistry">
+          <div className="art-sticky">
+            <div
+              className="story-image tile-0 photo"
+              id="story-photo"
+              role="img"
+              aria-label="Illustrative bridal makeup portrait"
+            ></div>
+            <div
+              className="story-image story-next photo"
+              id="story-next"
+            ></div>
+            <div className="story-overlay">
+              <span>{"CONCEPT IMAGERY"}</span>
+              <span id="story-label">{"Bridal beauty"}</span>
+            </div>
+          </div>
+          <div className="art-chapters">
+            <article
+              className="chapter"
+              data-look="0"
+              data-name="Bridal beauty"
+              data-service-name="Bridal makeup"
+            >
+              <h2 data-reveal="">{"Bridal makeup"}</h2>
+              <p>
+                {
+                  "A considered look for your wedding day, with bridal trials and wedding-party enquiries discussed individually."
+                }
+              </p>
+              <button data-service="Bridal makeup" className="text-link">
+                {"Ask about bridal makeup"}
+              </button>
+            </article>
+            <article
+              className="chapter"
+              data-look="2"
+              data-name={"Editorial & commercial"}
+              data-service-name="Editorial / commercial"
+            >
+              <h2 data-reveal="">
+                {"Editorial &"}
+                <br />
+                {"commercial"}
+              </h2>
+              <p>
+                {
+                  "Makeup for photo shoots, editorials and brand campaigns, tailored to the creative direction."
+                }
+              </p>
+              <button
+                data-service="Editorial / commercial"
+                className="text-link"
+              >
+                {"Discuss a project"}
+              </button>
+            </article>
+            <article
+              className="chapter"
+              data-look="4"
+              data-name={"Film & television"}
+              data-service-name="Film / television"
+            >
+              <h2 data-reveal="">{"Film & television"}</h2>
+              <p>
+                {
+                  "Professional makeup for film and television productions. Discuss your brief, shoot dates and requirements."
+                }
+              </p>
+              <button data-service="Film / television" className="text-link">
+                {"Discuss a production"}
+              </button>
+            </article>
+          </div>
+        </section>
 
-<dialog id={"enquiry"} className={"enquiry"} aria-labelledby={"enquiry-title"}><div className={"enquiry-inner"}><button className={"close"} data-close={"enquiry"} aria-label={"Close enquiry"}>{"×"}</button><div className={"eyebrow"}>{"DEMONSTRATION ENQUIRY"}</div><h2 id={"enquiry-title"}>{"Tell us about "}<em>{"your occasion."}</em></h2><p className={"demo-note"}>{"Preview only. Nothing is sent or booked. Please use sample information."}</p><div className={"step-track"}><span id={"step-progress"}></span></div><form id={"enquiry-form"}><fieldset data-step={"1"}><legend>{"Event details"}</legend><label>{"Service "}<select name={"service"} required><option value={""}>{"Select a service"}</option><option>{"Bridal makeup"}</option><option>{"Editorial / commercial"}</option><option>{"Film / television"}</option><option>{"Special event"}</option></select></label><label>{"Event date "}<input name={"date"} type={"date"} required /></label><label>{"Event location "}<input name={"venue"} placeholder={"City or venue"} required maxLength={120} /></label><label>{"Party size "}<select name={"party"} required><option value={"1"}>{"Just me"}</option><option>{"2–3 people"}</option><option>{"4–6 people"}</option><option>{"7+ people"}</option></select></label><button type={"button"} id={"continue"} className={"btn primary full"}>{"Continue"}</button></fieldset><fieldset data-step={"2"} hidden><legend>{"Contact & vision"}</legend><label>{"Name "}<input name={"name"} placeholder={"Demo name"} required maxLength={80} /></label><label>{"Email "}<input name={"email"} type={"email"} placeholder={"demo@example.com"} required maxLength={120} /></label><label>{"Tell us about your vision "}<textarea name={"notes"} placeholder={"Style, timeline, inspiration…"} rows={3} maxLength={500}></textarea></label><label className={"check"}><input name={"demoConsent"} type={"checkbox"} required />{" I understand this is a local demonstration, not a real enquiry."}</label><div className={"form-actions"}><button type={"button"} id={"back"} className={"btn secondary"}>{"Back"}</button><button type={"submit"} className={"btn primary"}>{"Preview enquiry"}</button></div></fieldset></form><div id={"confirmation"} hidden><div className={"success-mark"}>{"✓"}</div><h3>{"Your demo request is ready."}</h3><p>{"See how the studio could receive structured event details. Nothing has been transmitted."}</p><dl id={"summary"}></dl><button type={"button"} className={"btn primary full"} id={"new-enquiry"}>{"Start another demo"}</button></div></div></dialog>
+        <section
+          id="portfolio"
+          aria-labelledby="lookbook-title"
+          className="relative overflow-hidden bg-[#f7f3eb] py-16 text-[#292522] md:py-28 [font-family:var(--sans)]"
+        >
+          <div className="mx-auto max-w-[1600px] px-6 md:px-16">
+            <div className="grid items-end gap-7 pb-9 lg:grid-cols-[1.5fr_1fr] lg:gap-12 lg:pb-14">
+              <h2
+                id="lookbook-title"
+                className="[font-family:var(--serif)] text-[clamp(70px,11vw,168px)] leading-[0.86] font-normal tracking-[-0.065em]"
+              >
+                {"\n        The "}
+                <em className="block font-normal text-[#77383b]">
+                  {"lookbook."}
+                </em>
+              </h2>
+              <div className="max-w-[360px] lg:justify-self-end lg:pb-2">
+                <p className="[font-family:var(--serif)] text-3xl leading-tight md:text-4xl">
+                  {"A closer look at the art of makeup."}
+                </p>
+                <p className="mt-4 text-sm leading-relaxed text-[#716760] md:text-base">
+                  {"Explore bridal, editorial and on-set looks."}
+                </p>
+                <p className="mt-3 text-xs leading-relaxed text-[#716760]">
+                  {
+                    "Illustrative concept imagery, not actual client work."
+                  }
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-4 border-y border-[#292522]/20 py-3">
+              <div
+                className="flex flex-wrap items-center gap-x-6 gap-y-1 md:gap-x-10"
+                role="group"
+                aria-label="Filter portfolio"
+              >
+                <button
+                  type="button"
+                  data-filter="all"
+                  aria-pressed="true"
+                  className="min-h-11 border-0 border-b border-solid border-transparent bg-transparent px-0 py-2 text-sm font-medium text-[#716760] transition-colors hover:text-[#77383b] aria-pressed:border-[#77383b] aria-pressed:text-[#77383b]"
+                >
+                  {"All"}
+                </button>
+                <button
+                  type="button"
+                  data-filter="bridal"
+                  aria-pressed="false"
+                  className="min-h-11 border-0 border-b border-solid border-transparent bg-transparent px-0 py-2 text-sm font-medium text-[#716760] transition-colors hover:text-[#77383b] aria-pressed:border-[#77383b] aria-pressed:text-[#77383b]"
+                >
+                  {"Bridal"}
+                </button>
+                <button
+                  type="button"
+                  data-filter="editorial"
+                  aria-pressed="false"
+                  className="min-h-11 border-0 border-b border-solid border-transparent bg-transparent px-0 py-2 text-sm font-medium text-[#716760] transition-colors hover:text-[#77383b] aria-pressed:border-[#77383b] aria-pressed:text-[#77383b]"
+                >
+                  {"Editorial"}
+                </button>
+                <button
+                  type="button"
+                  data-filter="film"
+                  aria-pressed="false"
+                  className="min-h-11 border-0 border-b border-solid border-transparent bg-transparent px-0 py-2 text-sm font-medium text-[#716760] transition-colors hover:text-[#77383b] aria-pressed:border-[#77383b] aria-pressed:text-[#77383b]"
+                >
+                  {"Film & TV"}
+                </button>
+              </div>
+              <span className="hidden text-xs text-[#716760] md:inline">
+                {"Drag to explore"}
+              </span>
+            </div>
+          </div>
+          <div
+            id="gallery"
+            tabIndex={0}
+            aria-label="Scrollable makeup portfolio"
+            className="mt-8 flex snap-x snap-mandatory items-start gap-5 overflow-x-auto px-6 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden [scroll-padding-inline:1.5rem] md:mt-12 md:gap-9 md:px-16 md:[scroll-padding-inline:4rem] cursor-grab [&.dragging]:cursor-grabbing [&.dragging]:snap-none [&.dragging]:select-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#77383b]"
+          >
+            {portfolioLooks.map((look) => (
+              <button
+                key={look.id}
+                type="button"
+                data-look-id={look.id}
+                data-category={look.category}
+                aria-label={`View ${look.title}`}
+                className={`group relative shrink-0 grow-0 snap-start border-0 bg-transparent p-0 text-left text-[#292522] [&[hidden]]:hidden ${look.size}`}
+              >
+                <span
+                  className={`relative block overflow-hidden bg-[#e5dcd0] ${look.aspect}`}
+                >
+                  <Image
+                    src={look.image}
+                    alt={`Illustrative makeup concept: ${look.title}`}
+                    fill
+                    sizes="(max-width: 767px) 78vw, (max-width: 1600px) 34vw, 480px"
+                    loading="lazy"
+                    draggable={false}
+                    className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.045] motion-reduce:transition-none motion-reduce:transform-none"
+                  />
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-4 right-4 grid size-11 place-items-center rounded-full bg-[#f7f3eb] text-xl text-[#77383b] transition-transform duration-300 group-hover:-translate-y-1 motion-reduce:transition-none"
+                  >
+                    ↗
+                  </span>
+                </span>
+                <span className="block border-b border-[#292522]/20 py-4 md:py-5">
+                  <span className="block [font-family:var(--serif)] text-[clamp(26px,2.7vw,38px)] leading-none font-normal">
+                    {look.title}
+                  </span>
+                  <span className="mt-2 block text-xs tracking-wide text-[#716760]">
+                    {look.label}
+                  </span>
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="mx-auto max-w-[1600px] px-6 md:px-16">
+            <div className="mt-5 flex items-center gap-6 md:gap-10">
+              <div
+                className="relative h-0.5 flex-1 overflow-hidden bg-[#292522]/15"
+                aria-hidden="true"
+              >
+                <span
+                  id="gallery-progress"
+                  className="absolute left-0 top-0 h-full w-1/4 bg-[#77383b]"
+                ></span>
+              </div>
+              <div className="flex gap-3">
+                <button
+                  id="gallery-prev"
+                  type="button"
+                  aria-label="Previous looks"
+                  className="grid size-12 place-items-center rounded-full border border-solid border-[#292522]/30 bg-transparent p-0 text-xl text-[#77383b] transition-colors hover:border-[#77383b] hover:bg-[#77383b] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  {"←"}
+                </button>
+                <button
+                  id="gallery-next"
+                  type="button"
+                  aria-label="Next looks"
+                  className="grid size-12 place-items-center rounded-full border border-solid border-[#292522]/30 bg-transparent p-0 text-xl text-[#77383b] transition-colors hover:border-[#77383b] hover:bg-[#77383b] hover:text-white disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  {"→"}
+                </button>
+              </div>
+            </div>
+            <div className="mt-12 flex flex-col items-start justify-between gap-6 border-t border-[#292522]/20 pt-8 md:mt-16 md:flex-row md:items-center">
+              <p className="[font-family:var(--serif)] text-4xl leading-none md:text-5xl">
+                {"Your day. "}
+                <em className="text-[#77383b]">{"Your look."}</em>
+              </p>
+              <button
+                type="button"
+                data-service="Bridal makeup"
+                className="group inline-flex min-h-11 items-center gap-8 border-0 border-b border-solid border-[#77383b] bg-transparent px-0 py-2 text-sm font-medium text-[#77383b]"
+              >
+                {"Discuss your bridal look "}
+                <span
+                  aria-hidden="true"
+                  className="text-xl transition-transform group-hover:-translate-y-1 group-hover:translate-x-1 motion-reduce:transition-none"
+                >
+                  {"↗"}
+                </span>
+              </button>
+            </div>
+          </div>
+        </section>
 
+        <section className="about" id="about">
+          <div className="about-visual">
+            <div
+              className="about-img photo tile-4"
+              role="img"
+              aria-label="Illustrative behind the scenes makeup artistry"
+            ></div>
+            <div className="detail-img photo tile-5"></div>
+            <span className="image-note">
+              {"Illustrative behind-the-scenes imagery"}
+            </span>
+          </div>
+          <div className="about-copy">
+            <div className="eyebrow">{"ABOUT"}</div>
+            <h2 data-reveal="">{"Meet Sammie"}</h2>
+            <p>
+              {
+                "Sammie Peterson is a professional makeup artist working across bridal, editorial, commercial and television, with over 15 years of experience reported in public vendor profiles."
+              }
+            </p>
+            <p>{"Based in Dallas–Fort Worth, Texas."}</p>
+            <a
+              className="text-link"
+              href="https://www.theknot.com/marketplace/lash-makeup-fort-worth-tx-2076178"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {"Discover the artist's public profile"}
+            </a>
+          </div>
+        </section>
 
+        <section className="faq" id="faq">
+          <div>
+            <h2>{"Before you book"}</h2>
+          </div>
+          <div className="faq-list">
+            <details>
+              <summary>
+                {"Can I request a bridal trial?"}
+                <span>{"+"}</span>
+              </summary>
+              <p>
+                {
+                  "Bridal trials are described in the wedding vendor listing. Confirm availability and arrangements with the artist."
+                }
+              </p>
+            </details>
+            <details>
+              <summary>
+                {"Do you travel to my venue?"}
+                <span>{"+"}</span>
+              </summary>
+              <p>
+                {
+                  "The studio is listed in the DFW area, and public profiles describe travel services. Share your venue to discuss details."
+                }
+              </p>
+            </details>
+            <details>
+              <summary>
+                {"How can I get a quote?"}
+                <span>{"+"}</span>
+              </summary>
+              <p>
+                {
+                  "Share your event date, location and service requirements. Actual pricing and booking terms need the artist's confirmation."
+                }
+              </p>
+            </details>
+            <details>
+              <summary>
+                {"Does this site reserve a date?"}
+                <span>{"+"}</span>
+              </summary>
+              <p>
+                {
+                  "No. This independent concept uses a local demonstration form. No data is sent, no payment is taken, and no booking is confirmed."
+                }
+              </p>
+            </details>
+          </div>
+        </section>
 
+        <section className="contact" id="contact">
+          <div
+            className="contact-pic photo tile-1"
+            role="img"
+            aria-label="Illustrative bridal concept image"
+          />
+          <div className="contact-copy">
+            <span className="contact-eyebrow">{"Contact"}</span>
+            <h2 data-reveal="">
+              {"Let’s plan"}
+              <br />
+              <em>{"your look."}</em>
+            </h2>
+            <p>{"Tell us your date, venue and makeup requirements."}</p>
+            <div className="contact-actions">
+              <button className="studio-cta magnetic" data-enquire="">
+                {"Request availability"}
+              </button>
+              <a className="contact-alt-link" href="#portfolio">
+                {"Explore the lookbook "}
+                <span aria-hidden="true">{"↗"}</span>
+              </a>
+            </div>
+            <span className="contact-note">
+              {"Demo enquiry · No booking is made"}
+            </span>
+          </div>
+        </section>
 
+        {/* ── Inline styles: contact + enquiry modal ── */}
+        <style
+          dangerouslySetInnerHTML={{
+            __html: `
+              /* ============================================================
+                 CONTACT — fixed image backdrop, centered scrolling text
+                 ============================================================ */
+              :where(.home-page) .contact {
+                position: relative;
+                isolation: isolate;
+                min-height: 88vh;
+                min-height: 88svh;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr);
+                place-items: center;
+                overflow: hidden;
+                padding: clamp(72px, 10vh, 128px) clamp(20px, 6vw, 80px) clamp(56px, 8vh, 104px);
+                background: var(--deep);
+                color: #faf4e9;
+              }
 
+              :where(.home-page) .contact .contact-pic {
+                position: absolute;
+                inset: 0;
+                z-index: -2;
+                width: 100%;
+                height: 100%;
+                aspect-ratio: auto;
+                align-self: stretch;
+                background-size: cover;
+                background-position: center center;
+                background-repeat: no-repeat;
+                background-attachment: fixed;
+                pointer-events: none;
+              }
 
-  </>;
+              :where(.home-page) .contact::before {
+                content: "";
+                position: absolute;
+                inset: 0;
+                z-index: -1;
+                pointer-events: none;
+                background: linear-gradient(
+                  to top,
+                  rgba(10, 9, 8, 0.94) 0%,
+                  rgba(10, 9, 8, 0.85) 22%,
+                  rgba(10, 9, 8, 0.58) 46%,
+                  rgba(10, 9, 8, 0.24) 72%,
+                  rgba(10, 9, 8, 0.04) 92%,
+                  transparent 100%
+                );
+              }
+
+              :where(.home-page) .contact-copy {
+                position: relative;
+                z-index: 1;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                max-width: 720px;
+                margin: 0 auto;
+                padding: 0;
+              }
+
+              :where(.home-page) .contact-eyebrow {
+                display: inline-flex;
+                align-items: center;
+                gap: 14px;
+                font-size: 11px;
+                letter-spacing: 0.28em;
+                text-transform: uppercase;
+                color: rgba(250, 244, 233, 0.78);
+                margin-bottom: 32px;
+              }
+              :where(.home-page) .contact-eyebrow::before,
+              :where(.home-page) .contact-eyebrow::after {
+                content: "";
+                width: 28px;
+                height: 1px;
+                background: currentColor;
+                opacity: 0.5;
+              }
+
+              :where(.home-page) .contact h2 {
+                font-family: var(--serif);
+                font-size: clamp(52px, 7.8vw, 120px);
+                line-height: 0.94;
+                letter-spacing: -0.025em;
+                font-weight: 400;
+                text-align: center;
+                margin: 0;
+              }
+              :where(.home-page) .contact h2 em {
+                font-style: italic;
+                color: #faf4e9;
+              }
+
+              :where(.home-page) .contact-copy p {
+                color: rgba(250, 244, 233, 0.82);
+                font-size: 17px;
+                line-height: 1.55;
+                margin-top: 28px;
+                max-width: 42ch;
+              }
+
+              :where(.home-page) .contact-actions {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                align-items: center;
+                gap: 20px 32px;
+                margin-top: 36px;
+              }
+
+              :where(.home-page) .contact-alt-link {
+                display: inline-flex;
+                align-items: center;
+                gap: 8px;
+                color: rgba(250, 244, 233, 0.72);
+                text-decoration: none;
+                font-size: 14px;
+                letter-spacing: 0.01em;
+                border-bottom: 1px solid rgba(250, 244, 233, 0.28);
+                padding-bottom: 4px;
+                transition: color 0.2s ease, border-color 0.2s ease;
+              }
+              :where(.home-page) .contact-alt-link:hover {
+                color: #faf4e9;
+                border-color: rgba(250, 244, 233, 0.65);
+              }
+              :where(.home-page) .contact-alt-link span {
+                display: inline-block;
+                transition: transform 0.2s ease;
+              }
+              :where(.home-page) .contact-alt-link:hover span {
+                transform: translate(2px, -2px);
+              }
+
+              :where(.home-page) .contact-note {
+                margin-top: 24px;
+                font-size: 11px;
+                letter-spacing: 0.18em;
+                text-transform: uppercase;
+                color: rgba(250, 244, 233, 0.42);
+              }
+
+              /* ============================================================
+                 ENQUIRY DIALOG — global styling
+                 ============================================================ */
+              #enquiry::backdrop {
+                background: rgba(8, 21, 29, 0.8);
+                backdrop-filter: blur(4px);
+              }
+              body:has(.home-page #enquiry[open]) {
+                overflow: hidden;
+              }
+
+              /* ============================================================
+                 MOBILE FALLBACKS
+                 ============================================================ */
+              @media (max-width: 820px), (hover: none) and (pointer: coarse) {
+                :where(.home-page) .contact .contact-pic {
+                  background-attachment: scroll;
+                  background-position: center 30%;
+                }
+                :where(.home-page) .contact {
+                  min-height: 80vh;
+                  min-height: 80svh;
+                }
+              }
+            `,
+          }}
+        />
+      </main>
+      <Footer />
+
+      {/* ═══════════════════════════════════════════════════════════════
+          PORTFOLIO LIGHTBOX — required by useHomeMotion
+          ═══════════════════════════════════════════════════════════════ */}
+      <dialog id="lightbox" className="lightbox" aria-labelledby="lightbox-title">
+        <button
+          className="close"
+          data-close="lightbox"
+          aria-label="Close portfolio view"
+        >
+          {"×"}
+        </button>
+        <div
+          className="lightbox-image photo tile-0"
+          id="lightbox-image"
+        ></div>
+        <div className="lightbox-info">
+          <button id="prev" className="round" aria-label="Previous look">
+            {"‹"}
+          </button>
+          <div>
+            <div className="eyebrow" id="lightbox-category"></div>
+            <h3 id="lightbox-title"></h3>
+            <small>{"Illustrative concept image"}</small>
+          </div>
+          <button id="next" className="round" aria-label="Next look">
+            {"›"}
+          </button>
+        </div>
+      </dialog>
+
+      {/* ═══════════════════════════════════════════════════════════════
+          ENQUIRY DIALOG — two-step flow, matches About page
+          ═══════════════════════════════════════════════════════════════ */}
+      <dialog
+        ref={enquiryDialogRef}
+        onClose={resetForm}
+        onClick={handleBackdrop}
+        id="enquiry"
+        aria-labelledby="enquiry-title"
+        aria-describedby="enquiry-note"
+        className="m-auto w-[min(570px,94vw)] max-h-[92dvh] overflow-auto border-0 bg-[#faf7f0] p-0 text-[#18232c] shadow-[0_18px_80px_#0005]"
+        style={{ overscrollBehavior: "contain" }}
+      >
+        <div className="relative px-[35px] pt-[58px] pb-[30px]">
+          <button
+            onClick={() => enquiryDialogRef.current?.close()}
+            type="button"
+            className="absolute right-[14px] top-[10px] z-[2] grid h-[44px] w-[44px] cursor-pointer place-items-center rounded-full border border-[#c6bda7] bg-[#faf7f0] text-[27px] leading-none text-[#18232c] transition-colors hover:bg-[#e7ddcf]"
+            aria-label="Close enquiry"
+          >
+            ×
+          </button>
+
+          <div className="text-xs font-bold uppercase leading-[1.4] tracking-[.12em] text-[#713c3e]">
+            {"ENQUIRY PREVIEW"}
+          </div>
+
+          <h2
+            id="enquiry-title"
+            className="m-0 my-3 text-[clamp(32px,6vw,46px)] font-normal leading-[.95] tracking-[-.035em] [font-family:var(--serif)]"
+          >
+            {"Tell us about "}
+            <em className="italic font-normal text-[#713c3e]">
+              {"your occasion."}
+            </em>
+          </h2>
+
+          <p id="enquiry-note" className="m-0 text-[13px] text-[#64666a]">
+            {
+              "Preview only. Nothing is sent or booked. Please use sample information."
+            }
+          </p>
+
+          <p
+            className="mt-4 text-xs font-semibold text-[#64666a]"
+            aria-live="polite"
+          >
+            {step === 3 ? "Preview complete" : `Step ${step} of 2`}
+          </p>
+          <div
+            className="step-track mb-5 mt-2 h-1 bg-[#e2dccc]"
+            aria-hidden="true"
+          >
+            <span
+              id="step-progress"
+              className="block h-full bg-[#98734b] transition-[width] duration-200"
+              style={{ width: step === 1 ? "50%" : "100%" }}
+            />
+          </div>
+
+          {formMessage && (
+            <p
+              role="alert"
+              className="mb-4 border-l-2 border-[#9c4343] bg-[#f5e5df] p-3 text-sm text-[#77383b]"
+            >
+              {formMessage}
+            </p>
+          )}
+
+          <form
+            ref={enquiryFormRef}
+            onSubmit={submitEnquiry}
+            id="enquiry-form"
+            className={step === 3 ? "hidden" : "block"}
+          >
+            <fieldset
+              disabled={step !== 1}
+              hidden={step !== 1}
+              data-step="1"
+              className={step !== 1 ? "hidden" : "m-0 grid gap-[13px] border-0 p-0"}
+            >
+              <legend className="mb-[14px] p-0 text-[21px] font-bold leading-[1.02] tracking-[-.035em] [font-family:var(--serif)]">
+                {"Event details"}
+              </legend>
+
+              <label className="grid gap-[5px] text-sm font-bold">
+                {"Service "}
+                <select
+                  name="service"
+                  required
+                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[#d5cbbd] bg-white px-3 py-[11px] text-base text-[#18232c]"
+                >
+                  <option value="">{"Select a service"}</option>
+                  <option>{"Bridal makeup"}</option>
+                  <option>{"Editorial / commercial"}</option>
+                  <option>{"Film / television"}</option>
+                  <option>{"Special event"}</option>
+                </select>
+              </label>
+
+              <label className="grid gap-[5px] text-sm font-bold">
+                {"Event date "}
+                <input
+                  min={minDate}
+                  name="date"
+                  type="date"
+                  required
+                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[#d5cbbd] bg-white px-3 py-[11px] text-base text-[#18232c]"
+                />
+              </label>
+
+              <label className="grid gap-[5px] text-sm font-bold">
+                {"Event location "}
+                <input
+                  name="venue"
+                  pattern={String.raw`.*\S.*`}
+                  title="Enter a city or venue, not only spaces."
+                  placeholder="City or venue"
+                  required
+                  maxLength={120}
+                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[#d5cbbd] bg-white px-3 py-[11px] text-base text-[#18232c]"
+                />
+              </label>
+
+              <label className="grid gap-[5px] text-sm font-bold">
+                {"Party size "}
+                <select
+                  name="party"
+                  required
+                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[#d5cbbd] bg-white px-3 py-[11px] text-base text-[#18232c]"
+                >
+                  <option value="1">{"Just me"}</option>
+                  <option>{"2–3 people"}</option>
+                  <option>{"4–6 people"}</option>
+                  <option>{"7+ people"}</option>
+                </select>
+              </label>
+
+              <button
+                type="submit"
+                id="continue"
+                className="inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center border border-[#18232c] bg-[#18232c] px-5 py-[13px] text-sm text-white transition-colors duration-300"
+              >
+                {"Continue"}
+              </button>
+            </fieldset>
+
+            <fieldset
+              disabled={step !== 2}
+              hidden={step !== 2}
+              data-step="2"
+              className={step !== 2 ? "hidden" : "m-0 grid gap-[13px] border-0 p-0"}
+            >
+              <legend className="mb-[14px] p-0 text-[21px] font-bold leading-[1.02] tracking-[-.035em] [font-family:var(--serif)]">
+                {"Contact & vision"}
+              </legend>
+
+              <label className="grid gap-[5px] text-sm font-bold">
+                {"Name "}
+                <input
+                  name="name"
+                  autoComplete="off"
+                  pattern={String.raw`.*\S.*`}
+                  title="Enter a sample name, not only spaces."
+                  placeholder="Demo name"
+                  required
+                  maxLength={80}
+                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[#d5cbbd] bg-white px-3 py-[11px] text-base text-[#18232c]"
+                />
+              </label>
+
+              <label className="grid gap-[5px] text-sm font-bold">
+                {"Email "}
+                <input
+                  name="email"
+                  type="email"
+                  autoComplete="off"
+                  inputMode="email"
+                  placeholder="demo@example.com"
+                  required
+                  maxLength={120}
+                  className="min-h-[44px] w-full min-w-0 rounded-[2px] border border-[#d5cbbd] bg-white px-3 py-[11px] text-base text-[#18232c]"
+                />
+              </label>
+
+              <label className="grid gap-[5px] text-sm font-bold">
+                {"Tell us about your vision (optional) "}
+                <textarea
+                  name="notes"
+                  placeholder="Style, timeline, inspiration…"
+                  rows={3}
+                  maxLength={500}
+                  className="min-h-[44px] w-full min-w-0 resize-y rounded-[2px] border border-[#d5cbbd] bg-white px-3 py-[11px] text-base text-[#18232c]"
+                />
+              </label>
+
+              <label className="flex items-start gap-[10px] text-sm font-normal">
+                <input
+                  name="demoConsent"
+                  type="checkbox"
+                  required
+                  className="mt-[3px] h-[19px] min-h-0 w-[19px] accent-[#18232c]"
+                />
+                {
+                  " I understand this is a local demonstration, not a real enquiry."
+                }
+              </label>
+
+              <div className="grid grid-cols-[1fr_2fr] gap-[10px]">
+                <button
+                  onClick={() => setStep(1)}
+                  type="button"
+                  id="back"
+                  className="inline-flex min-h-[48px] cursor-pointer items-center justify-center border border-[#18232c] bg-transparent px-5 py-[13px] text-sm text-[#18232c] transition-colors duration-300"
+                >
+                  {"Back"}
+                </button>
+                <button
+                  type="submit"
+                  className="inline-flex min-h-[48px] cursor-pointer items-center justify-center border border-[#18232c] bg-[#18232c] px-5 py-[13px] text-sm text-white transition-colors duration-300"
+                >
+                  {"Preview enquiry"}
+                </button>
+              </div>
+            </fieldset>
+          </form>
+
+          <div
+            id="confirmation"
+            className={step !== 3 ? "hidden" : "block text-center"}
+          >
+            <div
+              aria-hidden="true"
+              className="mx-auto mb-4 grid h-[52px] w-[52px] place-items-center rounded-full border border-[#49765a] text-[28px] text-[#49765a]"
+            >
+              {"✓"}
+            </div>
+            <h3
+              id="confirmation-title"
+              tabIndex={-1}
+              className="m-0 text-[29px] font-normal [font-family:var(--serif)]"
+            >
+              {"Your demo request is ready."}
+            </h3>
+            <p className="my-3 text-sm text-[#625c57]">
+              {
+                "See how the studio could receive structured event details. Nothing has been transmitted."
+              }
+            </p>
+
+            <dl
+              id="summary"
+              className="m-0 border border-[#d4c7b6] p-[15px] text-left"
+            >
+              {summary.map(([label, value]) => (
+                <div
+                  key={label}
+                  className="flex justify-between gap-3 py-[5px] [overflow-wrap:anywhere]"
+                >
+                  <dt className="text-sm text-[#625c57]">{label}</dt>
+                  <dd className="m-0 max-w-[65%] text-right text-sm font-semibold">
+                    {value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+
+            <button
+              onClick={() => setStep(1)}
+              type="button"
+              className="mt-4 inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center border border-[#18232c] bg-transparent px-5 py-3 text-sm text-[#18232c] hover:bg-[#e7ddcf]"
+            >
+              {"Edit event details"}
+            </button>
+            <button
+              onClick={resetForm}
+              type="button"
+              id="new-enquiry"
+              className="mt-4 inline-flex min-h-[48px] w-full cursor-pointer items-center justify-center border border-[#18232c] bg-[#18232c] px-5 py-[13px] text-sm text-white transition-colors duration-300"
+            >
+              {"Start another demo"}
+            </button>
+          </div>
+        </div>
+      </dialog>
+    </div>
+  );
 }
